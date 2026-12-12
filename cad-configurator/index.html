@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>RIVIT · Manifold CAD Configurator</title>
+<link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+<header class="bar">
+  <div class="brand">RIVIT</div>
+  <div class="crumb">MANIFOLD CONFIGURATOR <span>/ 3D MODEL + APPROVAL DRAWING</span></div>
+  <div class="pn"><span class="k">DWG NO.</span><span id="pn"></span><span class="k">REV</span><span>A</span></div>
+</header>
+<main class="grid">
+  <aside class="rail left" id="options"></aside>
+  <section class="stage">
+    <nav class="tabs">
+      <button data-tab="3d" class="on">01 &nbsp;3D MODEL</button>
+      <button data-tab="dwg">02 &nbsp;APPROVAL DRAWING</button>
+      <div class="tools" id="tools3d">
+        <div class="seg sm" id="mode"><button data-v="render" class="on">RENDER</button><button data-v="lines">LINES</button></div>
+        <div class="seg sm" id="cams"><button data-v="iso">FULL</button><button data-v="hero">CLOSE</button><button data-v="front">FRONT</button><button data-v="side">SIDE</button><button data-v="detail">FEED END</button></div>
+        <button class="link" id="glb">GLB ↓</button>
+      </div>
+      <div class="tools hidden" id="toolsDwg">
+        <button class="link" id="svgdl">SVG ↓</button>
+        <button class="link" id="print">PRINT / PDF</button>
+      </div>
+    </nav>
+    <div class="view" id="view3d"></div>
+    <div class="view hidden paper" id="viewDwg"><div id="sheet"></div></div>
+    <div class="caption" id="caption"></div>
+  </section>
+  <aside class="rail right">
+    <h3>SPECIFICATION</h3>
+    <dl id="spec"></dl>
+    <div id="warn"></div>
+    <h3>OPEN ITEMS <span class="mono dim">* ON DRAWING</span></h3>
+    <ul id="tbc" class="tbc"></ul>
+    <h3>CUSTOMER SIGN-OFF</h3>
+    <form id="approve" autocomplete="off">
+      <div class="seg col" id="decision">
+        <button type="button" data-v="APPROVED">APPROVED</button>
+        <button type="button" data-v="APPROVED AS NOTED">APPROVED AS NOTED</button>
+        <button type="button" data-v="REVISE &amp; RESUBMIT">REVISE &amp; RESUBMIT</button>
+      </div>
+      <label>NAME<input name="name" /></label>
+      <label>COMPANY<input name="company" /></label>
+      <label>TYPE TO SIGN<input name="signature" /></label>
+      <label>COMMENTS<input name="notes" /></label>
+      <button type="submit" class="primary">SIGN DRAWING REV A</button>
+      <p class="fine">Prototype: the signature is stamped into the drawing on this page only. Nothing is sent or stored.</p>
+    </form>
+  </aside>
+</main>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
