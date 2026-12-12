@@ -9,9 +9,12 @@
  */
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { GLTFExporter } from "three/examples/jsm/exporters/GLTFExporter.js";
+import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
+import { GTAOPass } from "three/examples/jsm/postprocessing/GTAOPass.js";
+import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import type { ManifoldModel } from "./model";
 
 export type ViewMode = "render" | "lines";
@@ -64,37 +67,100 @@ function textTexture(lines: string[], w = 512, h = 128, color = "#2b2d2e"): THRE
 }
 
 interface Mats {
-  steel: THREE.MeshStandardMaterial;
-  steelDark: THREE.MeshStandardMaterial;
-  machined: THREE.MeshStandardMaterial;
-  rubber: THREE.MeshStandardMaterial;
-  supply: THREE.MeshStandardMaterial;
-  ret: THREE.MeshStandardMaterial;
+  steel: THREE.MeshPhysicalMaterial;
+  steelDark: THREE.MeshPhysicalMaterial;
+  machined: THREE.MeshPhysicalMaterial;
+  knurl: THREE.MeshPhysicalMaterial;
+  cast: THREE.MeshPhysicalMaterial;
+  weld: THREE.MeshPhysicalMaterial;
+  rubber: THREE.MeshPhysicalMaterial;
+  supply: THREE.MeshPhysicalMaterial;
+  ret: THREE.MeshPhysicalMaterial;
   bore: THREE.MeshStandardMaterial;
-  grip: THREE.MeshStandardMaterial;
+  grip: THREE.MeshPhysicalMaterial;
   white: THREE.MeshBasicMaterial;
+}
+
+/** Fine noise used for bump on rubber and weld ripples. */
+function noiseTexture(size = 256, ripple = false): THREE.CanvasTexture {
+  const c = document.createElement("canvas");
+  c.width = c.height = size;
+  const g = c.getContext("2d")!;
+  const img = g.createImageData(size, size);
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      let v = 128 + (Math.random() - 0.5) * 70;
+      // TIG weld: overlapping crescents ("stacked dimes") along U.
+      if (ripple) v = 128 + 90 * Math.sin(((x + 0.5 * Math.sin(y / 9) * 8) / size) * Math.PI * 2 * 22) + (Math.random() - 0.5) * 30;
+      const i = (y * size + x) * 4;
+      img.data[i] = img.data[i + 1] = img.data[i + 2] = v;
+      img.data[i + 3] = 255;
+    }
+  }
+  g.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  return t;
+}
+
+/** Diamond knurl as a bump map. */
+function knurlTexture(): THREE.CanvasTexture {
+  const c = document.createElement("canvas");
+  c.width = c.height = 128;
+  const g = c.getContext("2d")!;
+  g.fillStyle = "#fff";
+  g.fillRect(0, 0, 128, 128);
+  g.strokeStyle = "#000";
+  g.lineWidth = 3;
+  for (let i = -128; i <= 256; i += 16) {
+    g.beginPath();
+    g.moveTo(i, 0);
+    g.lineTo(i + 128, 128);
+    g.moveTo(i, 128);
+    g.lineTo(i + 128, 0);
+    g.stroke();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(10, 1.5);
+  return t;
 }
 
 function makeMats(): Mats {
   const brushed = brushedTexture();
   brushed.repeat.set(1, 6);
+  const phys = (o: THREE.MeshPhysicalMaterialParameters) => new THREE.MeshPhysicalMaterial(o);
+  const rubberBump = noiseTexture(256);
+  rubberBump.repeat.set(4, 40);
+  const weldBump = noiseTexture(256, true);
+  weldBump.repeat.set(4, 1);
   return {
-    steel: new THREE.MeshStandardMaterial({
-      color: 0xc9ccce,
+    // 2B/#4 brushed 304/316: strongly anisotropic, grain along the tube axis.
+    steel: phys({
+      color: 0xc8cbce,
       metalness: 1,
-      roughness: 0.32,
+      roughness: 0.34,
       roughnessMap: brushed,
       bumpMap: brushed,
-      bumpScale: 0.15,
+      bumpScale: 0.25,
+      anisotropy: 0.85,
+      anisotropyRotation: Math.PI / 2,
+      envMapIntensity: 1.1,
     }),
-    steelDark: new THREE.MeshStandardMaterial({ color: 0x9fa4a7, metalness: 1, roughness: 0.38 }),
-    machined: new THREE.MeshStandardMaterial({ color: 0xd8dadb, metalness: 1, roughness: 0.18 }),
-    rubber: new THREE.MeshStandardMaterial({ color: 0x1b1c1d, metalness: 0, roughness: 0.72 }),
+    steelDark: phys({ color: 0xaeb2b5, metalness: 1, roughness: 0.3, envMapIntensity: 1 }),
+    // Turned/machined stainless: brighter, tighter highlights.
+    machined: phys({ color: 0xdfe1e3, metalness: 1, roughness: 0.14, anisotropy: 0.5, envMapIntensity: 1.15 }),
+    // Investment-cast 316 valve body: satin, no grain.
+    cast: phys({ color: 0xbfc2c4, metalness: 1, roughness: 0.48, bumpMap: rubberBump, bumpScale: 0.3 }),
+    knurl: phys({ color: 0xc9ccce, metalness: 1, roughness: 0.3, bumpMap: knurlTexture(), bumpScale: 1.2 }),
+    // Passivated TIG weld: slightly duller, faint straw tint, rippled.
+    weld: phys({ color: 0xb9b4aa, metalness: 1, roughness: 0.42, bumpMap: weldBump, bumpScale: 1.5 }),
+    rubber: phys({ color: 0x18191a, metalness: 0, roughness: 0.62, bumpMap: rubberBump, bumpScale: 0.6, sheen: 0.3, sheenRoughness: 0.8, sheenColor: 0x444444 }),
     // Indicator collars: muted, like anodised rings on real couplings.
-    supply: new THREE.MeshStandardMaterial({ color: 0x4e6a80, metalness: 0.6, roughness: 0.4 }),
-    ret: new THREE.MeshStandardMaterial({ color: 0x7d4a45, metalness: 0.6, roughness: 0.4 }),
-    bore: new THREE.MeshStandardMaterial({ color: 0x2a2c2d, metalness: 0.8, roughness: 0.5 }),
-    grip: new THREE.MeshStandardMaterial({ color: 0x26282a, metalness: 0.1, roughness: 0.6 }),
+    supply: phys({ color: 0x3f5f78, metalness: 0.7, roughness: 0.32, clearcoat: 0.6 }),
+    ret: phys({ color: 0x7a3c36, metalness: 0.7, roughness: 0.32, clearcoat: 0.6 }),
+    bore: new THREE.MeshStandardMaterial({ color: 0x1d1e1f, metalness: 0.6, roughness: 0.55 }),
+    grip: phys({ color: 0x202224, metalness: 0, roughness: 0.55, clearcoat: 0.2 }),
     white: new THREE.MeshBasicMaterial({ color: 0xffffff }),
   };
 }
@@ -102,7 +168,40 @@ function makeMats(): Mats {
 /* ---------- geometry helpers ---------- */
 
 const cyl = (r: number, len: number, seg = 32, r2 = r) => new THREE.CylinderGeometry(r2, r, len, seg);
-const hex = (af: number, len: number) => new THREE.CylinderGeometry(af / Math.sqrt(3), af / Math.sqrt(3), len, 6);
+/** Hex with chamfered corners (like a real nut/flat), axis along Y, centred. */
+function hex(af: number, len: number): THREE.BufferGeometry {
+  const r = af / Math.sqrt(3);
+  const shape = new THREE.Shape();
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2 + Math.PI / 6;
+    const x = Math.cos(a) * r;
+    const y = Math.sin(a) * r;
+    if (i === 0) shape.moveTo(x, y);
+    else shape.lineTo(x, y);
+  }
+  shape.closePath();
+  const bev = Math.min(0.9, len * 0.12, af * 0.04);
+  const geo = new THREE.ExtrudeGeometry(shape, {
+    depth: Math.max(0.1, len - 2 * bev),
+    bevelEnabled: true,
+    bevelThickness: bev,
+    bevelSize: bev,
+    bevelSegments: 2,
+    curveSegments: 1,
+  });
+  geo.translate(0, 0, -(len - 2 * bev) / 2);
+  geo.rotateX(-Math.PI / 2);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+/** Turned part from a (radius, axial) profile, axis along Y starting at y = 0. */
+function lathe(profile: Array<[number, number]>, seg = 56): THREE.BufferGeometry {
+  return new THREE.LatheGeometry(
+    profile.map(([r, y]) => new THREE.Vector2(r, y)),
+    seg,
+  );
+}
 
 function mesh(geo: THREE.BufferGeometry, mat: THREE.Material): THREE.Mesh {
   const m = new THREE.Mesh(geo, mat);
@@ -120,31 +219,96 @@ function zCyl(geo: THREE.BufferGeometry, mat: THREE.Material, z0: number, len: n
 }
 
 /** Hand-mate coupling socket, pointing +Z from the tube front face. */
-function coupling(model: ManifoldModel, mats: Mats, side: "S" | "R"): THREE.Group {
+function coupling(model: ManifoldModel, mats: Mats, side: "S" | "R", geo: CouplingGeo): THREE.Group {
   const q = model.qdc;
   const g = new THREE.Group();
-  g.add(zCyl(cyl(model.ports.spotfaceDia.value / 2, 1.2, 40), mats.machined, 0, 1.2));
-  if (q.plug) {
-    g.add(zCyl(hex(q.hexAF, q.hexLen), mats.steelDark, 1.2, q.hexLen));
-    return g;
-  }
-  let z = 1.2;
-  g.add(zCyl(hex(q.hexAF, q.hexLen), mats.steelDark, z, q.hexLen));
-  z += q.hexLen;
-  const bodyLen = q.length - q.hexLen - 1.2;
-  const r = q.bodyDia / 2;
-  g.add(zCyl(cyl(r * 0.92, bodyLen * 0.25), mats.machined, z, bodyLen * 0.25));
-  z += bodyLen * 0.25;
-  // Knurled sleeve: a slightly larger ring with fine flats.
-  g.add(zCyl(cyl(r, bodyLen * 0.45, 48), mats.steel, z, bodyLen * 0.45));
-  z += bodyLen * 0.45;
-  g.add(zCyl(cyl(r * 1.01, 3), side === "S" ? mats.supply : mats.ret, z, 3));
-  z += 3;
-  const tip = bodyLen - bodyLen * 0.7 - 3;
-  g.add(zCyl(cyl(r * 0.86, tip, 40, r * 0.95), mats.machined, z, tip));
-  z += tip;
-  g.add(zCyl(cyl(r * 0.42, 0.6), mats.bore, z - 0.3, 0.6));
+  const add = (gg: THREE.BufferGeometry, m: THREE.Material) => {
+    const x = mesh(gg, m);
+    x.rotation.x = Math.PI / 2;
+    g.add(x);
+  };
+  add(geo.weld, mats.weld);
+  add(geo.boss, mats.machined);
+  add(geo.hex, mats.steelDark);
+  if (q.plug) return g;
+  add(geo.body, mats.machined);
+  add(geo.sleeve, mats.knurl);
+  add(geo.collar, side === "S" ? mats.supply : mats.ret);
+  add(geo.nose, mats.machined);
+  add(geo.bore, mats.bore);
   return g;
+}
+
+interface CouplingGeo {
+  weld: THREE.BufferGeometry;
+  boss: THREE.BufferGeometry;
+  hex: THREE.BufferGeometry;
+  body: THREE.BufferGeometry;
+  sleeve: THREE.BufferGeometry;
+  collar: THREE.BufferGeometry;
+  nose: THREE.BufferGeometry;
+  bore: THREE.BufferGeometry;
+}
+
+/** Shared geometry for every coupling in the assembly (one set per build). */
+function couplingGeo(model: ManifoldModel): CouplingGeo {
+  const q = model.qdc;
+  const rs = model.ports.spotfaceDia.value / 2;
+  // Fillet weld ring where the boss meets the tube face.
+  const weld = new THREE.TorusGeometry(rs - 0.6, 1.5, 10, 48);
+  weld.rotateX(Math.PI / 2);
+  weld.translate(0, 0.4, 0);
+  const boss = lathe([
+    [0, 0],
+    [rs, 0],
+    [rs, 2.2],
+    [rs - 0.6, 2.8],
+    [0, 2.8],
+  ]);
+  const hx = hex(q.hexAF, q.hexLen);
+  hx.translate(0, 2.8 + q.hexLen / 2, 0);
+  const z0 = 2.8 + q.hexLen;
+  const r = q.bodyDia / 2;
+  const L = Math.max(10, q.length - q.hexLen - 2.8);
+  // Body neck with chamfers up to the sleeve.
+  const body = lathe([
+    [0, z0],
+    [r * 0.78, z0],
+    [r * 0.78, z0 + L * 0.16],
+    [r * 0.9, z0 + L * 0.2],
+    [r * 0.9, z0 + L * 0.24],
+    [0, z0 + L * 0.24],
+  ]);
+  const s0 = z0 + L * 0.24;
+  const s1 = s0 + L * 0.44;
+  const sleeve = lathe([
+    [r * 0.9, s0],
+    [r, s0 + 1],
+    [r, s1 - 1],
+    [r * 0.94, s1],
+  ]);
+  const collar = lathe([
+    [r * 0.94, s1],
+    [r * 0.97, s1 + 0.4],
+    [r * 0.97, s1 + 2.6],
+    [r * 0.92, s1 + 3],
+  ]);
+  const n0 = s1 + 3;
+  const tipZ = z0 + L;
+  const nose = lathe([
+    [r * 0.92, n0],
+    [r * 0.88, n0 + 0.6],
+    [r * 0.88, tipZ - 2.4],
+    [r * 0.8, tipZ - 0.6],
+    [r * 0.72, tipZ],
+    [r * 0.46, tipZ],
+    [r * 0.44, tipZ - 1],
+  ]);
+  const bore = new THREE.CircleGeometry(r * 0.45, 40);
+  bore.rotateX(-Math.PI / 2);
+  bore.translate(0, tipZ - 1, 0);
+  // Poppet face inside the bore.
+  return { weld, boss, hex: hx, body, sleeve, collar, nose, bore };
 }
 
 function hoseCurve(from: THREE.Vector3, len: number, dir: 1 | -1): THREE.CatmullRomCurve3 {
@@ -165,25 +329,28 @@ export function buildAssembly(model: ManifoldModel, mats: Mats): THREE.Group {
   const front = T / 2;
   const gap = model.headerGap.value;
 
+  const cgeo = couplingGeo(model);
   (["S", "R"] as const).forEach((side, idx) => {
     const h = new THREE.Group();
     h.position.x = idx * gap;
     root.add(h);
 
-    const tube = mesh(new RoundedBoxGeometry(T, L, T, 4, 3), mats.steel);
+    const tube = mesh(new RoundedBoxGeometry(T, L - 8, T, 6, 3.5), mats.steel);
     tube.position.y = L / 2;
     h.add(tube);
 
-    // Weld seams at each end cap.
-    for (const y of [6, L - 6]) {
-      const seam = mesh(new THREE.BoxGeometry(T + 0.6, 1.6, T + 0.6), mats.steelDark);
-      seam.position.y = y;
-      h.add(seam);
+    // End caps: plate, perimeter TIG bead.
+    for (const end of [0, 1]) {
+      const cap = mesh(new RoundedBoxGeometry(T - 1, 6, T - 1, 3, 1.2), mats.steelDark);
+      cap.position.y = end ? L - 3 : 3;
+      const bead = mesh(new RoundedBoxGeometry(T + 2.2, 3.4, T + 2.2, 3, 1.7), mats.weld);
+      bead.position.y = end ? L - 5.5 : 5.5;
+      h.add(cap, bead);
     }
 
     // Couplings, one per port.
     for (const y of model.ports.positions) {
-      const c = coupling(model, mats, side);
+      const c = coupling(model, mats, side, cgeo);
       c.position.set(0, y, front);
       h.add(c);
     }
@@ -192,7 +359,8 @@ export function buildAssembly(model: ManifoldModel, mats: Mats): THREE.Group {
     const label = new THREE.Mesh(
       new THREE.PlaneGeometry(T * 0.9, T * 0.9 * 0.5),
       new THREE.MeshBasicMaterial({
-        map: textTexture([side === "S" ? "SUPPLY" : "RETURN", model.partNo], 512, 256),
+        map: textTexture([side === "S" ? "SUPPLY" : "RETURN", model.partNo], 512, 256, "#3b3e41"),
+        opacity: 0.8,
         transparent: true,
         depthWrite: false,
       }),
@@ -202,7 +370,7 @@ export function buildAssembly(model: ManifoldModel, mats: Mats): THREE.Group {
     h.add(label);
     const brand = new THREE.Mesh(
       new THREE.PlaneGeometry(T * 0.85, T * 0.85 * 0.25),
-      new THREE.MeshBasicMaterial({ map: textTexture(["RIVIT"], 512, 128), transparent: true, depthWrite: false }),
+      new THREE.MeshBasicMaterial({ map: textTexture(["RIVIT"], 512, 128, "#3b3e41"), transparent: true, opacity: 0.8, depthWrite: false }),
     );
     brand.rotation.z = Math.PI / 2;
     brand.position.set(0, model.ports.positions[0] - 60, front + 0.2);
@@ -235,7 +403,7 @@ export function buildAssembly(model: ManifoldModel, mats: Mats): THREE.Group {
     // through-bolts, stem and flat lever (parallel to flow = open).
     const nutA = mesh(hex(46, 18), mats.steelDark);
     nutA.position.y = y + 9;
-    const bodyV = mesh(cyl(27, vLen - 36, 40), mats.machined);
+    const bodyV = mesh(cyl(27, vLen - 36, 40), mats.cast);
     bodyV.position.y = y + vLen / 2;
     const nutB = mesh(hex(46, 18), mats.steelDark);
     nutB.position.y = y + vLen - 9;
@@ -250,7 +418,7 @@ export function buildAssembly(model: ManifoldModel, mats: Mats): THREE.Group {
       bolt.position.set(bx, y + vLen / 2, bz);
       feed.add(bolt);
     }
-    const pad = mesh(new THREE.BoxGeometry(22, 22, 10), mats.machined);
+    const pad = mesh(new RoundedBoxGeometry(22, 22, 10, 2, 1.5), mats.cast);
     pad.position.set(0, y + vLen / 2, 30);
     const stemV = mesh(cyl(5, 16), mats.steelDark);
     stemV.rotation.x = Math.PI / 2;
@@ -279,9 +447,28 @@ export function buildAssembly(model: ManifoldModel, mats: Mats): THREE.Group {
     ]);
     const hose = mesh(new THREE.TubeGeometry(hosePath, 48, 19, 20), mats.rubber);
     feed.add(hose);
-    const clamp = mesh(cyl(20.5, 12), mats.steelDark);
-    clamp.position.y = y - 10;
-    feed.add(clamp);
+    // Crimped hose ferrule.
+    const ferrule = mesh(
+      lathe([
+        [19, y - 26],
+        [22.5, y - 25],
+        [22.5, y - 20],
+        [21.6, y - 19],
+        [22.5, y - 18],
+        [22.5, y - 13],
+        [21.6, y - 12],
+        [22.5, y - 11],
+        [22.5, y - 6],
+        [19.5, y - 4],
+      ]),
+      mats.machined,
+    );
+    feed.add(ferrule);
+    // Fillet weld where the stub meets the end cap.
+    const stubWeld = mesh(new THREE.TorusGeometry(od / 2 + 0.4, 2, 10, 48), mats.weld);
+    stubWeld.rotation.x = Math.PI / 2;
+    stubWeld.position.y = 1;
+    feed.add(stubWeld);
 
     // Air bleeder at the high end, drain at the low end.
     const fittings: Array<{ top: boolean; m: { bossDia: { value: number }; bossLen: { value: number } }; vent: boolean }> = [
@@ -334,6 +521,45 @@ export function buildAssembly(model: ManifoldModel, mats: Mats): THREE.Group {
   return root;
 }
 
+/* ---------- studio ---------- */
+
+/**
+ * Photo-studio light rig baked into an environment map: a big overhead
+ * softbox, two tall strip boxes (they draw the long specular streaks down a
+ * brushed tube), a low fill card and a dim grey cyclorama.
+ */
+function studioScene(): THREE.Scene {
+  const sc = new THREE.Scene();
+  const room = new THREE.Mesh(
+    new THREE.SphereGeometry(50, 32, 16),
+    new THREE.MeshBasicMaterial({ color: 0x5d5f61, side: THREE.BackSide }),
+  );
+  sc.add(room);
+  const panel = (w: number, h: number, i: number, pos: [number, number, number], look: [number, number, number]) => {
+    const m = new THREE.Mesh(
+      new THREE.PlaneGeometry(w, h),
+      new THREE.MeshBasicMaterial({ color: new THREE.Color(i, i, i), side: THREE.DoubleSide }),
+    );
+    m.position.set(...pos);
+    m.lookAt(...look);
+    sc.add(m);
+  };
+  panel(30, 18, 3.2, [0, 30, 6], [0, 0, 0]); // overhead softbox
+  panel(5, 40, 6.0, [-26, 4, 16], [0, 4, 0]); // left strip
+  panel(5, 40, 4.5, [24, 4, 20], [0, 4, 0]); // right strip
+  panel(26, 8, 1.4, [0, -12, 28], [0, 0, 0]); // low front fill card
+  panel(16, 30, 1.8, [10, 6, -30], [0, 4, 0]); // rim from behind
+  // Floor bounce.
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(40, 32), new THREE.MeshBasicMaterial({ color: 0x8e8f8f }));
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.y = -20;
+  sc.add(floor);
+  return sc;
+}
+
+const STUDIO = 0xc9cac9;
+const PAPER = 0xf4f3ef;
+
 /* ---------- viewer ---------- */
 
 export class Viewer {
@@ -347,32 +573,35 @@ export class Viewer {
   private model: ManifoldModel | null = null;
   private mode: ViewMode = "render";
   private ground: THREE.Mesh;
+  private composer!: EffectComposer;
+  private ao!: GTAOPass;
   private key: THREE.DirectionalLight;
 
   constructor(private host: HTMLElement) {
     this.renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.0;
+    this.renderer.toneMapping = THREE.NeutralToneMapping;
+    this.renderer.toneMappingExposure = 1.05;
     this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE.VSMShadowMap;
+    this.renderer.shadowMap.type = THREE.PCFShadowMap;
     host.appendChild(this.renderer.domElement);
 
     const pmrem = new THREE.PMREMGenerator(this.renderer);
-    this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    this.scene.background = new THREE.Color(0xe8e7e3);
+    this.scene.environment = pmrem.fromScene(studioScene(), 0.02).texture;
+    this.scene.environmentIntensity = 1;
+    this.scene.background = new THREE.Color(STUDIO);
+    this.scene.fog = new THREE.Fog(STUDIO, 3500, 14000);
 
-    this.camera = new THREE.PerspectiveCamera(30, 1, 5, 40000);
+    this.camera = new THREE.PerspectiveCamera(28, 1, 5, 40000);
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.controls.enableDamping = true;
     this.controls.dampingFactor = 0.08;
 
-    this.key = new THREE.DirectionalLight(0xffffff, 1.4);
+    this.key = new THREE.DirectionalLight(0xffffff, 0.9);
     this.key.position.set(1500, 3200, 2400);
     this.key.castShadow = true;
-    this.key.shadow.mapSize.set(2048, 2048);
-    this.key.shadow.radius = 10;
-    this.key.shadow.blurSamples = 16;
+    this.key.shadow.mapSize.set(4096, 4096);
+    this.key.shadow.radius = 6;
     const sc = this.key.shadow.camera;
     sc.left = -1600;
     sc.right = 1600;
@@ -383,28 +612,50 @@ export class Viewer {
     this.key.shadow.bias = -0.0002;
     this.key.shadow.normalBias = 2;
     this.scene.add(this.key, this.key.target);
-    this.scene.add(new THREE.HemisphereLight(0xffffff, 0xb8b6b0, 0.5));
+    this.scene.add(new THREE.HemisphereLight(0xffffff, 0x9a9896, 0.25));
 
-    this.ground = new THREE.Mesh(new THREE.PlaneGeometry(12000, 12000), new THREE.ShadowMaterial({ opacity: 0.12 }));
+    // Infinite studio floor: a real matte surface that fades into the
+    // backdrop colour with distance, so there is no visible horizon.
+    this.ground = new THREE.Mesh(
+      new THREE.PlaneGeometry(60000, 60000),
+      new THREE.MeshStandardMaterial({ color: 0xd4d5d4, roughness: 0.92, metalness: 0, envMapIntensity: 0.6 }),
+    );
     this.ground.rotation.x = -Math.PI / 2;
     this.ground.receiveShadow = true;
     this.scene.add(this.ground);
+
+    // Post: multisampled render -> ground-truth AO (contact darkening in the
+    // crevices between couplings, under fittings) -> tone map / sRGB.
+    const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 });
+    this.composer = new EffectComposer(this.renderer, rt);
+    this.composer.addPass(new RenderPass(this.scene, this.camera));
+    this.ao = new GTAOPass(this.scene, this.camera, 1, 1);
+    this.ao.updateGtaoMaterial({ radius: 0.6, distanceExponent: 1, thickness: 1, scale: 1.1, samples: 16 });
+    this.ao.blendIntensity = 0.9;
+    this.composer.addPass(this.ao);
+    this.composer.addPass(new OutputPass());
 
     const ro = new ResizeObserver(() => this.resize());
     ro.observe(host);
     this.resize();
     const loop = () => {
       this.controls.update();
-      this.renderer.render(this.scene, this.camera);
+      this.draw();
       requestAnimationFrame(loop);
     };
     loop();
+  }
+
+  private draw(): void {
+    if (this.mode === "lines") this.renderer.render(this.scene, this.camera);
+    else this.composer.render();
   }
 
   resize(): void {
     const w = this.host.clientWidth || 1;
     const h = this.host.clientHeight || 1;
     this.renderer.setSize(w, h, false);
+    this.composer?.setSize(w, h);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
   }
@@ -425,6 +676,22 @@ export class Viewer {
     // Ground sits under the lowest point (drain / feed hose).
     const box = new THREE.Box3().setFromObject(this.assembly);
     this.ground.position.y = box.min.y - 1;
+    // Fit the key light's shadow frustum to the part so nothing outside it
+    // is darkened and texel density stays high.
+    const c = box.getCenter(new THREE.Vector3());
+    const r = box.getSize(new THREE.Vector3()).length() / 2 + 300;
+    this.key.target.position.copy(c);
+    this.key.position.copy(c).add(new THREE.Vector3(0.45, 0.75, 0.5).normalize().multiplyScalar(r * 2));
+    const sc = this.key.shadow.camera;
+    sc.left = sc.bottom = -r;
+    sc.right = sc.top = r;
+    sc.near = 1;
+    sc.far = r * 4;
+    sc.updateProjectionMatrix();
+    // Keep AO on the part only, not the floor or horizon.
+    const aoBox = box.clone().expandByScalar(120);
+    aoBox.min.y = box.min.y + 4; // floor itself stays out of the AO pass
+    this.ao.setSceneClipBox(aoBox);
     this.applyMode();
     if (first || !keepCamera) this.preset("iso");
   }
@@ -459,8 +726,9 @@ export class Viewer {
         o.castShadow = !lines;
       }
     });
-    this.scene.background = new THREE.Color(lines ? 0xf4f3ef : 0xe8e7e3);
-    this.scene.environment && (this.renderer.toneMappingExposure = lines ? 1.0 : 1.0);
+    this.scene.background = new THREE.Color(lines ? PAPER : STUDIO);
+    (this.scene.fog as THREE.Fog).color.set(lines ? PAPER : STUDIO);
+    this.ground.visible = !lines;
   }
 
   private _white?: THREE.MeshBasicMaterial;
@@ -510,7 +778,7 @@ export class Viewer {
         const c = box.getCenter(new THREE.Vector3());
         const h = box.max.y - box.min.y;
         target = c;
-        const dir = new THREE.Vector3(0.75, 0.22, 1).normalize();
+        const dir = new THREE.Vector3(0.95, 0.2, 0.8).normalize();
         pos = c.clone().add(dir.multiplyScalar(fit(h * 1.08)));
       }
     }
@@ -520,7 +788,7 @@ export class Viewer {
   }
 
   snapshot(): string {
-    this.renderer.render(this.scene, this.camera);
+    this.draw();
     return this.renderer.domElement.toDataURL("image/png");
   }
 
