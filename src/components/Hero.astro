@@ -1,60 +1,23 @@
----
-// Static illustration: 12 ports shown.
-const heroPorts = Array.from({ length: 12 }, (_, i) => 48 + i * 21.5);
----
-<!-- COPY CHANGE vs prototype: hero note said "DRAWING + QUOTE IN MINUTES" — softened per guardrail ("drawing and quote fast"; no instant pricing until the pricing engine exists). -->
-<div class="hero">
-  <div class="hero-ghost" aria-hidden="true">RIVIT</div>
-  <div class="wrap">
-    <div class="hero-grid">
-      <div>
-        <span class="eyebrow">Custom stainless rack manifolds · Assembled &amp; tested</span>
-        <h1>Your manifold, <span class="thin">drawn, priced,</span> <em>and proven</em> — before it ships.</h1>
-        <p class="sub">Configure a supply-and-return manifold set in minutes. We cut it, clean it, build it with the quick disconnects you spec, then pressure-test and helium-test every unit to your requirements. You get the drawing, the quote, and a test dossier — not a fabrication project.</p>
-        <div class="hero-ctas">
-          <a class="btn btn-accent" href="#configure">Configure yours →</a>
-          <a class="btn btn-dark-ghost" href="#testing">See the test protocol</a>
-        </div>
-        <p class="hero-note">BUILT IN TEXAS · MADE IN U.S.A. · NO “CALL FOR PRICING” · DRAWING + QUOTE, FAST</p>
+<!-- Full-bleed poster hero (retuned toward the reindustrialize.com feel: photo-led, monumental type, no boxed graphics).
+     COPY CHANGE vs prototype: hero note said "DRAWING + QUOTE IN MINUTES" — softened per guardrail. -->
+<section class="hero">
+  <div class="wrap hero-in">
+    <p class="kicker">Custom stainless rack manifolds — assembled &amp; tested in Texas</p>
+    <h1>Your manifold. Drawn, priced, <span class="out">and proven</span> before it ships.</h1>
+    <div class="hero-foot">
+      <p class="sub">Configure a supply-and-return manifold set in minutes. We cut it, clean it, build it with the quick disconnects you spec, then pressure-test and helium-test every unit to your requirements. You get the drawing, the quote, and a test dossier — not a fabrication project.</p>
+      <div class="hero-ctas">
+        <a class="btn btn-solid" href="#configure">Configure yours</a>
+        <a class="btn btn-line" href="#testing">Test protocol</a>
       </div>
-      <figure class="hero-drawing" style="margin:0">
-        <svg viewBox="58 0 384 346" role="img" aria-label="Engineering line drawing of a vertical supply and return manifold pair with quick-disconnect ports" style="width:100%;height:auto;display:block">
-          <defs>
-            <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c4554b"/></marker>
-          </defs>
-          <!-- dimension line -->
-          <line x1="118" y1="26" x2="118" y2="300" stroke="#565e63" stroke-width="1"/>
-          <line x1="110" y1="26" x2="126" y2="26" stroke="#565e63"/><line x1="110" y1="300" x2="126" y2="300" stroke="#565e63"/>
-          <text x="104" y="168" fill="#a8a49a" font-family="IBM Plex Mono,monospace" font-size="11" text-anchor="middle" transform="rotate(-90 104 168)">42U · 1,867 mm</text>
-          <!-- headers -->
-          <rect x="168" y="26" width="34" height="274" rx="4" fill="#191d20" stroke="#8aa5b3" stroke-width="1.6"/>
-          <rect x="300" y="26" width="34" height="274" rx="4" fill="#191d20" stroke="#c94a3c" stroke-width="1.6"/>
-          <text x="185" y="20" fill="#8fbcd4" font-family="IBM Plex Mono,monospace" font-size="11" text-anchor="middle">SUPPLY</text>
-          <text x="317" y="20" fill="#c4554b" font-family="IBM Plex Mono,monospace" font-size="11" text-anchor="middle">RETURN</text>
-          <!-- ports + flow -->
-          <g>{heroPorts.map((y) => (<>
-            <line x1="202" y1={y} x2="228" y2={y} stroke="#8fbcd4" stroke-width="2.2"/><circle cx="233" cy={y} r="5" fill="none" stroke="#8fbcd4" stroke-width="1.8"/>
-            <line x1="300" y1={y} x2="274" y2={y} stroke="#c4554b" stroke-width="2.2"/><circle cx="269" cy={y} r="5" fill="none" stroke="#c4554b" stroke-width="1.8"/>
-          </>))}</g>
-          <!-- feed -->
-          <path d="M185 300 v22 h-52" fill="none" stroke="#8fbcd4" stroke-width="2.4" class="flowline"/>
-          <path d="M317 300 v22 h52" fill="none" stroke="#c4554b" stroke-width="2.4" class="flowline"/>
-          <text x="128" y="338" fill="#a8a49a" font-family="IBM Plex Mono,monospace" font-size="10.5" text-anchor="middle">CDU IN</text>
-          <text x="374" y="338" fill="#a8a49a" font-family="IBM Plex Mono,monospace" font-size="10.5" text-anchor="middle">CDU OUT</text>
-          <text x="396" y="60" fill="#a8a49a" font-family="IBM Plex Mono,monospace" font-size="10.5">UQD</text>
-          <line x1="392" y1="64" x2="352" y2="64" stroke="#565e63" stroke-dasharray="3 3"/>
-          <text x="396" y="150" fill="#a8a49a" font-family="IBM Plex Mono,monospace" font-size="10.5">36–48</text>
-          <text x="396" y="165" fill="#a8a49a" font-family="IBM Plex Mono,monospace" font-size="10.5">PORTS</text>
-          <line x1="392" y1="150" x2="352" y2="150" stroke="#565e63" stroke-dasharray="3 3"/>
-        </svg>
-        <figcaption><span>Dwg RVT-42U-36P · Rev A</span><span>Scale NTS</span></figcaption>
-      </figure>
-    </div>
-    <div class="hero-stats">
-      <div><b>18–24 <span class="unit">weeks</span></b><span>Typical lead for qualified manifolds &amp; QDCs today — the queue we exist to shorten.</span></div>
-      <div><b>2–4 <span class="unit">weeks</span></b><span>Our target for standard configurations, built from stocked disconnects.</span></div>
-      <div><b>100<span class="unit">%</span></b><span>Of units pressure-tested before they ship. Helium testing available on every build.</span></div>
-      <div><b>1 <span class="unit">packet</span></b><span>Drawing, quote, material certs, and test results — one dossier per serial number.</span></div>
     </div>
   </div>
-</div>
+  <div class="wrap">
+    <div class="hero-stats">
+      <div><b>18–24 <span class="unit">wks</span></b><span>Typical lead for qualified manifolds &amp; QDCs today. The queue we exist to shorten.</span></div>
+      <div><b>2–4 <span class="unit">wks</span></b><span>Our target for standard configurations, built from stocked disconnects.</span></div>
+      <div><b>100<span class="unit">%</span></b><span>Of units pressure-tested before they ship. Helium testing available on every build.</span></div>
+      <div><b>1 <span class="unit">packet</span></b><span>Drawing, quote, material certs, and test results. One dossier per serial number.</span></div>
+    </div>
+  </div>
+</section>

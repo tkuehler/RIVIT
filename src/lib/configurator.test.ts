@@ -55,8 +55,13 @@ describe("leadWindow", () => {
 describe("drawing + packet", () => {
   it("caps drawn ports at 24 and notes the total", () => {
     const svg = drawingSvg(s({ ports: 48 }));
-    expect(svg.match(/<circle/g)).toHaveLength(48); // 24 per header
-    expect(svg).toContain("48 ports total");
+    // 2 header rects + 48 QDC rects (24 per header) + 2 feed stubs + frame + title block
+    expect(svg.match(/<rect/g)).toHaveLength(2 + 48 + 2 + 2);
+    expect(svg).toContain("48X PORTS PER HEADER");
+    expect(svg).toContain("24 OF 48 SHOWN");
+  });
+  it("has no colour coding in the line work", () => {
+    expect(drawingSvg(DEFAULT_STATE)).not.toMatch(/accent|ret\)|#c4554b|dasharray/);
   });
   it("packet includes requester and escapes in the sheet", () => {
     const r = { name: "A", company: "B & <C>", notes: "line1\nline2" };

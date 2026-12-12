@@ -31,6 +31,7 @@ Static output: `dist/` deploys to any static host (Vercel, Netlify, Cloudflare P
 - Images are real files instead of 1.5 MB of inlined base64.
 - The configurator's default state, drawing and spec lines are rendered at build time, so the section is complete before JavaScript loads.
 - Fixed: on **Top feed** the SUPPLY/RETURN and CDU IN/OUT labels overlapped the feed lines.
+- v0.3 retune: monochrome reindustrialize-style feel, full-bleed poster hero, hairline rules instead of boxes, nav icon removed, configurator drawing redrawn as a single-weight engineering line drawing with dimensions, notes and a title block.
 - Price label now reads "prototype est. per set"; the packet says "prototype — not a quote".
 - The "Prototype handoff — for the build team" section was removed from the public page (its contents are in this README).
 - Copy softened where it overreached the handoff guardrails (marked with `COPY CHANGE` comments):

@@ -17,7 +17,7 @@ const initEst = estimate(DEFAULT_STATE);
     <div class="config-shell">
       <div class="config-top">
         <div class="code"><span>PART&nbsp;</span><span id="partCode" style="color:var(--ink)">RVT-42U-36P-304L-UQD-BOT-HYDHE</span></div>
-        <span class="pill" id="stockPill">● Standard configuration</span>
+        <span class="pill" id="stockPill">Standard configuration</span>
       </div>
       <div class="config-grid">
         <form class="config-form" id="configForm" aria-label="Manifold configurator">
@@ -93,7 +93,7 @@ const initEst = estimate(DEFAULT_STATE);
 
         <div class="config-out">
           <figure class="drawing-box" style="margin:0">
-            <svg id="configSvg" viewBox="42 0 346 334" role="img" aria-label="Live drawing of your configured manifold pair" style="width:100%;height:auto;display:block" set:html={initSvg}></svg>
+            <svg id="configSvg" viewBox="0 0 560 420" role="img" aria-label="Live drawing of your configured manifold pair" style="width:100%;height:auto;display:block" set:html={initSvg}></svg>
             <figcaption><span id="drawingTitle">RVT-42U-36P · Supply / Return</span><span>Rev A · NTS</span></figcaption>
           </figure>
 
@@ -106,8 +106,8 @@ const initEst = estimate(DEFAULT_STATE);
             </div>
             <div class="breakdown" id="breakdown"></div>
             <div class="config-actions">
-              <button type="button" class="btn btn-accent" id="downloadPacket">Download drawing + quote packet</button>
-              <button type="button" class="btn btn-ghost" id="copySpec">Copy spec</button>
+              <button type="button" class="btn btn-solid" id="downloadPacket">Download drawing + quote packet</button>
+              <button type="button" class="btn btn-line" id="copySpec">Copy spec</button>
             </div>
             <p class="fineprint">Prototype estimate, anchored to published catalog pricing (the one verifiable catalog manifold lists at $7,716–$9,259) and distributor disconnect pricing. Final quote confirms disconnect availability and your test spec — the packet you download is exactly what we quote from.</p>
             <p class="status" id="configStatus" role="status"></p>

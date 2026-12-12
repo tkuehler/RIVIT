@@ -51,7 +51,7 @@ export function initConfigurator(): void {
 
     const pill = $("stockPill");
     if (pill) {
-      pill.textContent = lead.standard ? "● Standard configuration" : "● Built to order";
+      pill.textContent = lead.standard ? "Standard configuration" : "Built to order";
       pill.className = "pill" + (lead.standard ? "" : " warn");
     }
 
