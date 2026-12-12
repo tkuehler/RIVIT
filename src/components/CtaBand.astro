@@ -1,0 +1,10 @@
+---
+interface Props { title?: string; href?: string; label?: string }
+const { title = "Spec it today.", href = "/manifolds#configure", label = "Open the configurator" } = Astro.props;
+---
+<section class="cta-band">
+  <div class="wrap cta-in">
+    <h2>{title}</h2>
+    <a class="btn btn-solid" href={href}>{label}</a>
+  </div>
+</section>

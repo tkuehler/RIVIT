@@ -1,13 +1,18 @@
+---
+const path = Astro.url.pathname.replace(/\/$/, "") || "/";
+const links = [
+  ["/manifolds", "Manifolds"],
+  ["/cold-plates", "Cold plates"],
+  ["/rotors", "Rotors"],
+  ["/testing", "Testing"],
+];
+---
 <header class="nav">
   <div class="wrap nav-in">
-    <a class="wordmark" href="#top" aria-label="RIVIT home">RIVIT</a>
+    <a class="wordmark" href="/" aria-label="RIVIT home">RIVIT</a>
     <nav class="nav-links" aria-label="Primary">
-      <a href="#configure">Configure</a>
-      <a href="#how">Process</a>
-      <a href="#engineering">Engineering</a>
-      <a href="#testing">Testing</a>
-      <a href="#faq">FAQ</a>
-      <a class="nav-cta" href="#quote">Get a quote</a>
+      {links.map(([href, label]) => <a href={href} aria-current={path === href ? "page" : undefined}>{label}</a>)}
+      <a class="nav-cta" href="/manifolds#configure">Configure</a>
     </nav>
   </div>
 </header>

@@ -6,12 +6,11 @@ const initLines = specLines(DEFAULT_STATE);
 const initEst = estimate(DEFAULT_STATE);
 ---
 <!-- ================= CONFIGURATOR ================= -->
-<section id="configure">
+<section id="configure" class="first">
   <div class="wrap">
     <div class="sec-head">
       <span class="eyebrow">Configurator</span>
-      <h2>Design it here. Get the drawing and the number.</h2>
-      <p class="lede">Pick the envelope, the disconnects, and the test level. The drawing, part number, and estimate update as you go — then download the quote packet or send it to us as-is. No sales call required to find out what it costs.</p>
+      <h2>Spec it. See it. Quote it.</h2>
     </div>
 
     <div class="config-shell">
@@ -36,7 +35,7 @@ const initEst = estimate(DEFAULT_STATE);
               <input type="range" id="ports" min="12" max="48" step="6" value="36" />
               <output id="portsOut" for="ports">36 ports</output>
             </div>
-            <p class="hint">Catalog manifolds run 36 / 42 / 48 ports. Fewer ports for partial racks and retrofits; every port is populated and tested, capped if unused.</p>
+            <p class="hint">Catalog range: 36 / 42 / 48. Unused ports capped and tested.</p>
           </div>
 
           <fieldset class="field">
@@ -56,7 +55,7 @@ const initEst = estimate(DEFAULT_STATE);
               <button type="button" data-value="UQDB" aria-pressed="false">Blind-mate UQDB<small>ORV3 style</small></button>
               <button type="button" data-value="ORB" aria-pressed="false">None — ORB ports<small>Threaded, capped</small></button>
             </div>
-            <p class="hint">Disconnects are the long-lead item and the biggest line in the bill of materials — which is exactly why we stock them instead of ordering after you do.</p>
+            <p class="hint">Disconnects are the long-lead item. We stock them.</p>
           </fieldset>
 
           <fieldset class="field">
@@ -109,7 +108,7 @@ const initEst = estimate(DEFAULT_STATE);
               <button type="button" class="btn btn-solid" id="downloadPacket">Download drawing + quote packet</button>
               <button type="button" class="btn btn-line" id="copySpec">Copy spec</button>
             </div>
-            <p class="fineprint">Prototype estimate, anchored to published catalog pricing (the one verifiable catalog manifold lists at $7,716–$9,259) and distributor disconnect pricing. Final quote confirms disconnect availability and your test spec — the packet you download is exactly what we quote from.</p>
+            <p class="fineprint">Prototype estimate, anchored to published catalog pricing ($7,716–$9,259 for the one verifiable catalog manifold) and distributor QDC pricing. Not a quote.</p>
             <p class="status" id="configStatus" role="status"></p>
           </div>
         </div>

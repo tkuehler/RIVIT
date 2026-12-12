@@ -1,0 +1,12 @@
+---
+interface Props { kicker: string; title: string; sub?: string; status?: string; image?: string }
+const { kicker, title, sub, status, image = "/images/manifesto.jpg" } = Astro.props;
+---
+<section class="page-head" style={`--img:url("${image}")`}>
+  <div class="wrap">
+    <p class="kicker">{kicker}</p>
+    <h1 set:html={title} />
+    {sub && <p class="sub">{sub}</p>}
+    {status && <p class="status-tag">{status}</p>}
+  </div>
+</section>

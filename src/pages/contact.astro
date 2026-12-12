@@ -1,0 +1,46 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHead from "../components/PageHead.astro";
+---
+<Base title="Contact — RIVIT">
+  <PageHead kicker="Contact" title="Talk to <span class='out'>engineering.</span>" />
+  <section>
+    <div class="wrap quote-grid">
+      <form class="form-card" id="contactForm">
+        <label for="cProduct">Product</label>
+        <select id="cProduct">
+          <option value="manifolds">Rack manifolds</option>
+          <option value="cold-plates">Cold plates</option>
+          <option value="rotors">Rotors &amp; stators</option>
+        </select>
+        <label for="cName">Name</label><input id="cName" autocomplete="name" />
+        <label for="cCompany">Company</label><input id="cCompany" autocomplete="organization" />
+        <label for="cEmail">Email</label><input id="cEmail" type="email" autocomplete="email" />
+        <label for="cNotes">What are you building?</label><textarea id="cNotes"></textarea>
+        <div class="config-actions"><button type="button" class="btn btn-solid" id="cCopy">Copy message</button></div>
+        <p class="status" id="cStatus" role="status"></p>
+        <p class="fineprint">Nothing is sent from this page yet. <!-- TODO: wire to email/CRM backend. --></p>
+      </form>
+      <pre class="packet-preview" id="cPreview" aria-label="Message preview"></pre>
+    </div>
+  </section>
+</Base>
+<script>
+  const $ = (id: string) => document.getElementById(id) as HTMLInputElement;
+  const product = new URLSearchParams(location.search).get("product");
+  if (product) $("cProduct").value = product;
+  const text = () =>
+    [
+      `RIVIT inquiry: ${(document.getElementById("cProduct") as HTMLSelectElement).selectedOptions[0]?.textContent ?? ""}`,
+      [$("cName").value, $("cCompany").value, $("cEmail").value].filter(Boolean).join(" · "),
+      "",
+      $("cNotes").value,
+    ].join("\n").trim();
+  const paint = () => ($("cPreview").textContent = text());
+  document.getElementById("contactForm")?.addEventListener("input", paint);
+  $("cCopy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(text()); $("cStatus").textContent = "Copied."; }
+    catch { $("cStatus").textContent = "Copy blocked by the browser. Select the preview text instead."; }
+  });
+  paint();
+</script>

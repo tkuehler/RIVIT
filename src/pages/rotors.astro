@@ -1,0 +1,18 @@
+---
+// Lean placeholder. Travis (Dec 12, 2026): powdered-metal rotors for micro actuators.
+// Handoff logged "motor stators" + soft magnetic composites (SMC). No specs until the design guide lands.
+import Base from "../layouts/Base.astro";
+import PageHead from "../components/PageHead.astro";
+import FactRows from "../components/FactRows.astro";
+import CtaBand from "../components/CtaBand.astro";
+const rows: Array<[string, string]> = [
+  ["Soft magnetic composite", "Insulated iron powder, pressed to net shape. An established powder-metal route for motor cores."],
+  ["3D flux paths", "Pressed geometry, not stacked laminations."],
+  ["Built for small actuators", "Rotors and stators sized for micro actuators."],
+];
+---
+<Base title="Powder-metal rotors & stators — RIVIT" description="Powder-metal rotors and stators for micro actuators, in development at RIVIT.">
+  <PageHead kicker="Product line 03 · Micro actuators" title="Rotors &amp; <span class='out'>stators.</span>" sub="Powder-metal motor cores for the small-actuator boom." status="In development · specs with the design guide" image="/images/engineering.jpg" />
+  <section><div class="wrap"><div class="sec-head"><span class="eyebrow">Approach</span><h2>Pressed, not stacked.</h2></div><FactRows rows={rows} /></div></section>
+  <CtaBand title="Need motor cores?" href="/contact?product=rotors" label="Talk to us" />
+</Base>
