@@ -1,3 +1,58 @@
-# RIVIT
+# RIVIT website
 
-Website for RIVIT: custom assembled-and-tested stainless coolant manifolds for data-center liquid cooling.
+Production rebuild of the v1 single-file prototype (`reference-site/rivet-site.html` in the Dec 11, 2026 handoff zip). Same look, same sections, same configurator behaviour — now split into components with the configurator logic in typed, tested code.
+
+## Run it
+
+```bash
+npm install
+npm run dev       # http://localhost:4321
+npm test          # configurator logic tests (vitest)
+npm run build     # type-check + static build into dist/
+```
+
+Static output: `dist/` deploys to any static host (Vercel, Netlify, Cloudflare Pages, S3).
+
+## Layout
+
+| Path | What |
+|---|---|
+| `src/pages/index.astro` | The one page; just stacks the sections |
+| `src/components/*.astro` | One file per section (Hero, Manifesto, ProvenAssembly, Configurator, HowItWorks, Engineering, Testing, WhoItsFor, Faq, QuotePacket, Footer, Nav) |
+| `src/styles/global.css` | Ported prototype CSS; palette tokens in `:root` |
+| `src/data/catalog.ts` | **Every configurator option and estimate number.** Untraced numbers are marked `UNTRACED` |
+| `src/lib/configurator.ts` | Pure logic: part number, estimate, ship window, drawing SVG, quote packet |
+| `src/lib/configurator.test.ts` | Tests pinning the logic to the prototype's numbers |
+| `src/scripts/configurator-ui.ts` | DOM wiring only |
+| `public/images/` | The five graded background images, extracted from the prototype |
+
+## What changed vs. the prototype
+
+- Images are real files instead of 1.5 MB of inlined base64.
+- The configurator's default state, drawing and spec lines are rendered at build time, so the section is complete before JavaScript loads.
+- Fixed: on **Top feed** the SUPPLY/RETURN and CDU IN/OUT labels overlapped the feed lines.
+- Price label now reads "prototype est. per set"; the packet says "prototype — not a quote".
+- The "Prototype handoff — for the build team" section was removed from the public page (its contents are in this README).
+- Copy softened where it overreached the handoff guardrails (marked with `COPY CHANGE` comments):
+  - Hero note and footer: "DRAWING + QUOTE IN MINUTES" → "DRAWING + QUOTE, FAST"
+  - How it works step 2: "SAME DAY" → "FAST TURNAROUND"
+  - Route table: "Online, minutes" → "Online estimate; quote fast"
+
+## Open questions for Travis
+
+1. ~~Brand spelling~~ — decided: RIVIT. Part numbers keep the RVT- prefix.
+2. ~~Accent color~~ — decided: blue-gray accent, red only for return lines.
+3. **Estimate numbers:** base cost, fab rate per port, non-Parker QDC costs, hose whips, test costs ($420 / $780 / $1,150), 316L premium, quantity breaks and the 3–5 / 4–6 week windows aren't traced to research. They stay labelled as a prototype estimate until real numbers arrive.
+4. **Hosting + domain.**
+
+## Not built yet
+
+- Quote form backend (form → email/CRM). Right now the packet is generated in the browser only.
+- Real pricing engine (QDC price list, fab rates, test costs).
+- CAD viewer from the OCP ORv3 STEP file.
+- Analytics, SEO pass (sitemap, canonical, OG image), legal/terms pages.
+- Cold plate and stator sections (waiting on Travis's design guide; no invented specs).
+
+## Before public launch
+
+The background photos are web-found and **prototype-only** (see the handoff's `images/SOURCES.md`). Replace them with licensed or original photography.

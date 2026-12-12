@@ -1,0 +1,124 @@
+---
+import { DEFAULT_STATE, drawingSvg, estimate, money, specLines } from "../lib/configurator";
+// Server-render the default configuration so the section is complete before JS loads.
+const initSvg = drawingSvg(DEFAULT_STATE);
+const initLines = specLines(DEFAULT_STATE);
+const initEst = estimate(DEFAULT_STATE);
+---
+<!-- ================= CONFIGURATOR ================= -->
+<section id="configure">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Configurator</span>
+      <h2>Design it here. Get the drawing and the number.</h2>
+      <p class="lede">Pick the envelope, the disconnects, and the test level. The drawing, part number, and estimate update as you go — then download the quote packet or send it to us as-is. No sales call required to find out what it costs.</p>
+    </div>
+
+    <div class="config-shell">
+      <div class="config-top">
+        <div class="code"><span>PART&nbsp;</span><span id="partCode" style="color:var(--ink)">RVT-42U-36P-304L-UQD-BOT-HYDHE</span></div>
+        <span class="pill" id="stockPill">● Standard configuration</span>
+      </div>
+      <div class="config-grid">
+        <form class="config-form" id="configForm" aria-label="Manifold configurator">
+          <fieldset class="field">
+            <legend>Rack height</legend>
+            <div class="seg" data-group="height">
+              <button type="button" data-value="42U" aria-pressed="true">42U<small>1,867 mm header</small></button>
+              <button type="button" data-value="48U" aria-pressed="false">48U<small>2,134 mm header</small></button>
+              <button type="button" data-value="52U" aria-pressed="false">52U<small>2,311 mm header</small></button>
+            </div>
+          </fieldset>
+
+          <div class="field">
+            <label for="ports">Ports per header</label>
+            <div class="range-row">
+              <input type="range" id="ports" min="12" max="48" step="6" value="36" />
+              <output id="portsOut" for="ports">36 ports</output>
+            </div>
+            <p class="hint">Catalog manifolds run 36 / 42 / 48 ports. Fewer ports for partial racks and retrofits; every port is populated and tested, capped if unused.</p>
+          </div>
+
+          <fieldset class="field">
+            <legend>Header material</legend>
+            <div class="seg" data-group="material">
+              <button type="button" data-value="304L" aria-pressed="true">304L stainless<small>Catalog standard · passivated</small></button>
+              <button type="button" data-value="316L" aria-pressed="false">316L stainless<small>Higher chloride resistance</small></button>
+            </div>
+          </fieldset>
+
+          <fieldset class="field">
+            <legend>Quick disconnects</legend>
+            <div class="seg" data-group="qdc">
+              <button type="button" data-value="UQD" aria-pressed="true">Parker UQD<small>OCP / NVIDIA approved</small></button>
+              <button type="button" data-value="STB" aria-pressed="false">Stäubli UQD<small>OCP / NVIDIA approved</small></button>
+              <button type="button" data-value="CPC" aria-pressed="false">CPC Everis<small>LQ series</small></button>
+              <button type="button" data-value="UQDB" aria-pressed="false">Blind-mate UQDB<small>ORV3 style</small></button>
+              <button type="button" data-value="ORB" aria-pressed="false">None — ORB ports<small>Threaded, capped</small></button>
+            </div>
+            <p class="hint">Disconnects are the long-lead item and the biggest line in the bill of materials — which is exactly why we stock them instead of ordering after you do.</p>
+          </fieldset>
+
+          <fieldset class="field">
+            <legend>Feed &amp; hoses</legend>
+            <div class="seg" data-group="feed">
+              <button type="button" data-value="BOT" aria-pressed="true">Bottom feed</button>
+              <button type="button" data-value="TOP" aria-pressed="false">Top feed</button>
+            </div>
+            <div class="seg" data-group="whips" style="margin-top:8px">
+              <button type="button" data-value="no" aria-pressed="true">No hose whips<small>QDCs on header</small></button>
+              <button type="button" data-value="yes" aria-pressed="false">EPDM hose whips<small>Pre-assembled, 12 in</small></button>
+            </div>
+          </fieldset>
+
+          <fieldset class="field">
+            <legend>Test level</legend>
+            <div class="seg" data-group="test">
+              <button type="button" data-value="HYD" aria-pressed="false">Hydrostatic<small>1.5× design pressure</small></button>
+              <button type="button" data-value="HYDHE" aria-pressed="true">Hydro + helium<small>Leak-rate recorded</small></button>
+              <button type="button" data-value="FULL" aria-pressed="false">Full dossier<small>Helium, certs, cleanliness</small></button>
+            </div>
+          </fieldset>
+
+          <div class="field" style="margin-bottom:0">
+            <label id="qtyLabel">Quantity (sets)</label>
+            <div class="qty-row" role="group" aria-labelledby="qtyLabel">
+              <button type="button" id="qtyMinus" aria-label="Decrease quantity">−</button>
+              <output id="qtyOut">1</output>
+              <button type="button" id="qtyPlus" aria-label="Increase quantity">+</button>
+              <span class="hint" style="margin:0">One set = supply + return header.</span>
+            </div>
+          </div>
+        </form>
+
+        <div class="config-out">
+          <figure class="drawing-box" style="margin:0">
+            <svg id="configSvg" viewBox="42 0 346 334" role="img" aria-label="Live drawing of your configured manifold pair" style="width:100%;height:auto;display:block" set:html={initSvg}></svg>
+            <figcaption><span id="drawingTitle">RVT-42U-36P · Supply / Return</span><span>Rev A · NTS</span></figcaption>
+          </figure>
+
+          <ul class="spec-lines" id="specLines">{initLines.map(([k, v]) => <li><span>{k}</span><b>{v}</b></li>)}</ul>
+
+          <div class="price-block">
+            <div class="price-row">
+              <div class="price" id="priceOut">{money(initEst.perSet)} <small>prototype est. per set</small></div>
+              <div class="lead"><b id="leadOut">2–4 weeks</b><span>target ship window</span></div>
+            </div>
+            <div class="breakdown" id="breakdown"></div>
+            <div class="config-actions">
+              <button type="button" class="btn btn-accent" id="downloadPacket">Download drawing + quote packet</button>
+              <button type="button" class="btn btn-ghost" id="copySpec">Copy spec</button>
+            </div>
+            <p class="fineprint">Prototype estimate, anchored to published catalog pricing (the one verifiable catalog manifold lists at $7,716–$9,259) and distributor disconnect pricing. Final quote confirms disconnect availability and your test spec — the packet you download is exactly what we quote from.</p>
+            <p class="status" id="configStatus" role="status"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initConfigurator } from "../scripts/configurator-ui";
+  initConfigurator();
+</script>
