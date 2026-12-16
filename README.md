@@ -11,7 +11,7 @@ npm test          # configurator logic tests (vitest)
 npm run build     # type-check + static build into dist/
 ```
 
-Static output: `dist/` deploys to any static host (Vercel, Netlify, Cloudflare Pages, S3).
+Static output: `dist/` deploys to any static host. On Railway, `railway.json` runs `npm run build` then `npm start` (serves `dist/` on `$PORT`).
 
 ## Layout
 
