@@ -1,0 +1,21 @@
+---
+const lines = [
+  { href: "/manifolds", no: "01", name: "Rack manifolds", status: "Configure now", note: "304L / 316L stainless · 42–52U · 12–48 ports" },
+  { href: "/cold-plates", no: "02", name: "Cold plates", status: "In development", note: "Powder metal · direct-to-chip" },
+  { href: "/rotors", no: "03", name: "Rotors", status: "In development", note: "Powder metal · micro actuators" },
+];
+---
+<section id="products">
+  <div class="wrap">
+    <div class="sec-head"><span class="eyebrow">Product line</span><h2>Three lines. One standard.</h2></div>
+    <div class="lines">
+      {lines.map((l) => (
+        <a class="line" href={l.href}>
+          <span class="no">{l.no}</span>
+          <span class="name">{l.name}</span>
+          <span class="meta"><b>{l.status}</b>{l.note}</span>
+        </a>
+      ))}
+    </div>
+  </div>
+</section>

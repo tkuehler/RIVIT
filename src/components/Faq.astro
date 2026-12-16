@@ -1,0 +1,16 @@
+---
+const faqs = [
+  ["ASME Section VIII?", "No. Rack manifolds fall outside its scope (cross-section ≤6 in, water service under 300 psi / 210 °F). UL 62368-1, UL 4501 and OCP specs govern. Your local AHJ can add requirements."],
+  ["Operating pressure?", "Rack loops typically run 20–65 psi. OCP ORv3 max working pressure is 50 psig at 60 °C. Tell us your loop and we rate to it."],
+  ["Can you match my existing QDCs?", "Yes. Parker and Stäubli UQDs are OCP-interchangeable. Put exact part numbers in the packet notes."],
+  ["Welded or seated joints?", "Welded headers are the industry norm. Mechanical seated joints are viable; nVent uses threaded ORB ports. Specify what your QA accepts."],
+  ["Why an estimate, not a price?", "QDC availability moves. The quote locks price and ship window against real stock."],
+  ["Hyperscaler qualified?", "No. We offer OCP-geometry hardware, approved QDCs and a full test dossier: what a second-source or retrofit file needs."],
+];
+---
+<section id="faq">
+  <div class="wrap">
+    <div class="sec-head"><span class="eyebrow">FAQ</span><h2>Straight answers.</h2></div>
+    {faqs.map(([q, a]) => (<details><summary>{q}</summary><p>{a}</p></details>))}
+  </div>
+</section>

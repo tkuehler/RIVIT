@@ -1,0 +1,9 @@
+---
+interface Props { rows: Array<[string, string]> }
+const { rows } = Astro.props;
+---
+<div class="facts">
+  {rows.map(([k, v], i) => (
+    <div class="fact"><span class="no">{String(i + 1).padStart(2, "0")}</span><h3>{k}</h3><p>{v}</p></div>
+  ))}
+</div>

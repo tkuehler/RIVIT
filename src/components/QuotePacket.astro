@@ -1,0 +1,30 @@
+<!-- ================= QUOTE ================= -->
+<section id="quote">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Drawing + quote packet</span>
+      <h2>Send the packet. We quote this exact spec.</h2>
+    </div>
+    <div class="quote-grid">
+      <form class="form-card" id="quoteForm">
+        <label for="qName">Name</label>
+        <input id="qName" name="name" autocomplete="name" placeholder="Your name" />
+        <label for="qCompany">Company</label>
+        <input id="qCompany" name="company" autocomplete="organization" placeholder="Company / facility" />
+        <label for="qEmail">Email</label>
+        <input id="qEmail" name="email" type="email" autocomplete="email" placeholder="you@company.com" />
+        <label for="qNotes">Spec notes</label>
+        <textarea id="qNotes" name="notes" placeholder="Exact QDC part numbers, loop pressure &amp; fluid, test criteria, need-by date…"></textarea>
+        <div class="config-actions">
+          <button type="button" class="btn btn-solid" id="downloadPacket2">Download packet</button>
+          <button type="button" class="btn btn-line" id="copyPacket">Copy packet</button>
+        </div>
+        <p class="status" id="quoteStatus" role="status"></p>
+        <p class="fineprint">The packet is generated on your device — nothing is sent until you send it. <!-- TODO: wire to quote desk backend (form → email/CRM). --></p>
+      </form>
+      <div>
+        <div class="packet-preview" id="packetPreview" aria-label="Quote packet preview"></div>
+      </div>
+    </div>
+  </div>
+</section>
