@@ -23,6 +23,12 @@ export type Feed = (typeof FEEDS)[number];
 export const WHIPS = ["no", "yes"] as const;
 export type Whips = (typeof WHIPS)[number];
 
+export const BLEED = ["no", "yes"] as const;
+export type Bleed = (typeof BLEED)[number];
+
+export const SHUTOFF = ["no", "yes"] as const;
+export type Shutoff = (typeof SHUTOFF)[number];
+
 export const TESTS = ["HYD", "HYDHE", "FULL"] as const;
 export type TestLevel = (typeof TESTS)[number];
 

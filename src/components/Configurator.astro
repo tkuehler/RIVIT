@@ -75,6 +75,19 @@ const initEst = estimate(DEFAULT_STATE);
           </fieldset>
 
           <fieldset class="field">
+            <legend>Top valves</legend>
+            <div class="seg" data-group="bleed">
+              <button type="button" data-value="no" aria-pressed="true">No bleed port</button>
+              <button type="button" data-value="yes" aria-pressed="false">Air bleed valve<small>Top end, each header</small></button>
+            </div>
+            <div class="seg" data-group="shutoff" style="margin-top:8px">
+              <button type="button" data-value="no" aria-pressed="true">No shutoff</button>
+              <button type="button" data-value="yes" aria-pressed="false">Shutoff ball valve<small>Top, each header</small></button>
+            </div>
+            <p class="hint">Valves are priced on the quote, not in the estimate.</p>
+          </fieldset>
+
+          <fieldset class="field">
             <legend>Test level</legend>
             <div class="seg" data-group="test">
               <button type="button" data-value="HYD" aria-pressed="false">Hydrostatic<small>1.5× design pressure</small></button>

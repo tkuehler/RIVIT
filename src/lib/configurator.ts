@@ -15,6 +15,8 @@ import {
   type Qdc,
   type TestLevel,
   type Whips,
+  type Bleed,
+  type Shutoff,
 } from "../data/catalog";
 
 export interface ConfigState {
@@ -24,6 +26,10 @@ export interface ConfigState {
   qdc: Qdc;
   feed: Feed;
   whips: Whips;
+  /** Air bleed valve port at the top end of each header. */
+  bleed: Bleed;
+  /** Shutoff (isolation) ball valve at the top of each header. */
+  shutoff: Shutoff;
   test: TestLevel;
   qty: number;
 }
@@ -42,6 +48,8 @@ export const DEFAULT_STATE: ConfigState = {
   qdc: "UQD",
   feed: "BOT",
   whips: "no",
+  bleed: "no",
+  shutoff: "no",
   test: "HYDHE",
   qty: 1,
 };
@@ -50,6 +58,8 @@ export function partCode(s: ConfigState): string {
   return (
     `RVT-${s.height}-${s.ports}P-${s.material}-${s.qdc}-${s.feed}` +
     (s.whips === "yes" ? "-WHIP" : "") +
+    (s.bleed === "yes" ? "-BV" : "") +
+    (s.shutoff === "yes" ? "-SV" : "") +
     `-${s.test}`
   );
 }
@@ -104,6 +114,11 @@ export function leadWindow(s: ConfigState): LeadWindow {
   return { text: LEAD.builtToOrder, standard: false };
 }
 
+export function topValves(s: ConfigState): string {
+  const v = [s.bleed === "yes" ? "Air bleed" : "", s.shutoff === "yes" ? "Shutoff ball valve" : ""].filter(Boolean);
+  return v.length ? v.join(" + ") : "None";
+}
+
 export function specLines(s: ConfigState): Array<[string, string]> {
   return [
     ["Rack / header", `${s.height} · ${HEIGHT_MM[s.height].toLocaleString("en-US")} mm`],
@@ -111,6 +126,7 @@ export function specLines(s: ConfigState): Array<[string, string]> {
     ["Material", `${s.material} SS, passivated`],
     ["Disconnects", QDC_LABEL[s.qdc]],
     ["Feed", (s.feed === "TOP" ? "Top" : "Bottom") + (s.whips === "yes" ? " · hose whips" : "")],
+    ["Top valves", topValves(s)],
     ["Testing", TEST_LABEL[s.test]],
   ];
 }
@@ -157,6 +173,9 @@ export function portPitchMM(s: ConfigState): number {
 }
 /** Header tube: 1.5 in square. */
 export const TUBE_MM = 38.1;
+/** Recommended header wall: 0.120 in (11 ga, 3.05 mm). See README "Header wall". */
+export const WALL_MM = 3.05;
+export const WALL_IN = "0.120";
 
 const f1 = (n: number) => n.toFixed(1);
 const f2 = (n: number) => n.toFixed(2);
@@ -203,6 +222,13 @@ class Pen {
     this.arrow(x2, y, x1, y);
     this.arrow(x1, y, x2, y);
     this.text((x1 + x2) / 2, y - 4, label, 11, "middle");
+  }
+  /** Ball valve in a horizontal line: body, ball, stem and lever. Spans x..x+26 around centre y. */
+  valve(x: number, y: number) {
+    this.path(`M${x} ${y - 9}L${x + 13} ${y}L${x} ${y + 9}Z M${x + 26} ${y - 9}L${x + 13} ${y}L${x + 26} ${y + 9}Z`, 1.3, "none", this.c.ink);
+    this.o += `<circle cx="${x + 13}" cy="${y}" r="3.2" fill="${this.c.ink}"/>`;
+    this.obj(x + 13, y - 3, x + 13, y - 16, 1.2);
+    this.obj(x + 13, y - 16, x + 34, y - 20, 2);
   }
   /** Item balloon with a leader to (tx,ty). */
   balloon(cx: number, cy: number, n: number, tx: number, ty: number) {
@@ -277,7 +303,9 @@ export function drawingSvg(s: ConfigState, c: DrawingColors = SCREEN_COLORS): st
   const T = 34; // tube height on sheet (38.1 mm)
   const ty = 250; // tube top
   const tb = ty + T;
-  const x0 = 96; // left end (feed end)
+  const topLeft = s.feed === "TOP";
+  const svLeft = s.shutoff === "yes" && topLeft;
+  const x0 = svLeft ? 136 : 96; // left end (feed end)
   const x1 = 776; // right end
   const capW = 6;
   const pitch = 56;
@@ -311,13 +339,22 @@ export function drawingSvg(s: ConfigState, c: DrawingColors = SCREEN_COLORS): st
   }
   // feed connection on left end cap (CDU side)
   const fy = ty + T / 2;
-  p.rect(x0 - capW - 30, fy - 11, 30, 22, 1.4);
-  p.obj(x0 - capW - 30, fy - 6, x0 - capW - 44, fy - 6, 1.2);
-  p.obj(x0 - capW - 30, fy + 6, x0 - capW - 44, fy + 6, 1.2);
-  p.obj(x0 - capW - 44, fy - 6, x0 - capW - 44, fy + 6, 1.2);
+  const cx0 = svLeft ? x0 - capW - 34 : x0 - capW; // outer face of whatever sits on the end cap
+  if (svLeft) {
+    p.obj(x0 - capW, fy - 5, x0 - capW - 4, fy - 5, 1.2);
+    p.obj(x0 - capW, fy + 5, x0 - capW - 4, fy + 5, 1.2);
+    p.valve(x0 - capW - 30, fy);
+    p.obj(cx0, fy - 5, cx0 + 4, fy - 5, 1.2);
+    p.obj(cx0, fy + 5, cx0 + 4, fy + 5, 1.2);
+  }
+  p.rect(cx0 - 30, fy - 11, 30, 22, 1.4);
+  p.obj(cx0 - 30, fy - 6, cx0 - 44, fy - 6, 1.2);
+  p.obj(cx0 - 30, fy + 6, cx0 - 44, fy + 6, 1.2);
+  p.obj(cx0 - 44, fy - 6, cx0 - 44, fy + 6, 1.2);
   p.path(`M${x0 - capW} ${fy - 11}L${x0 - capW + 4} ${fy - 11}L${x0 - capW} ${fy - 14}Z`, 0.5, c.ink, c.ink);
   p.path(`M${x0 - capW} ${fy + 11}L${x0 - capW + 4} ${fy + 11}L${x0 - capW} ${fy + 14}Z`, 0.5, c.ink, c.ink);
   p.text(84, tb + 28, `${feedEnd} END`, 10, "middle");
+  p.text(x1 + 6, tb + 96, `${feedEnd === "TOP" ? "BOTTOM" : "TOP"} END`, 10, "middle");
   p.text(84, tb + 40, "CDU CONNECTION", 10, "middle");
 
   // port fittings: boss welded into penetration, threaded bore shown by thread lines
@@ -337,6 +374,31 @@ export function drawingSvg(s: ConfigState, c: DrawingColors = SCREEN_COLORS): st
   };
   ports.forEach(drawFitting);
   rightPorts.forEach(drawFitting);
+
+  // top-end options
+  let item = 5;
+  const extraBom: Array<[string, string, string, string]> = [];
+  if (s.bleed === "yes") {
+    const bx = topLeft ? x0 + capW + 26 : x1 - capW - 24;
+    p.rect(bx - 5, ty - 10, 10, 10, 1.2);
+    p.rect(bx - 7, ty - 18, 14, 8, 1.2);
+    p.rect(bx - 3, ty - 23, 6, 5, 1);
+    p.path(`M${bx - 5} ${ty}L${bx - 9} ${ty}L${bx - 5} ${ty - 4}Z M${bx + 5} ${ty}L${bx + 9} ${ty}L${bx + 5} ${ty - 4}Z`, 0.5, c.ink, c.ink);
+    p.balloon(bx + (topLeft ? -30 : 30), ty - 64, item, bx, ty - 22);
+    extraBom.push([String(item++), "1", "AIR BLEED VALVE, MANUAL, 1/4 NPT*", "SS / PER MFR"]);
+  }
+  if (s.shutoff === "yes") {
+    if (!topLeft) {
+      p.obj(x1 + capW, fy - 5, x1 + capW + 4, fy - 5, 1.2);
+      p.obj(x1 + capW, fy + 5, x1 + capW + 4, fy + 5, 1.2);
+      p.valve(x1 + capW + 4, fy);
+      p.rect(x1 + capW + 30, fy - 6, 8, 12, 1.2);
+      p.balloon(x1 + capW + 66, fy + 22, item, x1 + capW + 22, fy + 6);
+    } else {
+      p.balloon(x0 - capW + 8, fy + 46, item, x0 - capW - 17, fy + 8);
+    }
+    extraBom.push([String(item++), "1", "BALL VALVE, SHUTOFF, FULL PORT*", "SS / PER MFR"]);
+  }
 
   // cutting plane A-A through first port
   const ax = ports[0];
@@ -369,7 +431,7 @@ export function drawingSvg(s: ConfigState, c: DrawingColors = SCREEN_COLORS): st
   p.balloon(bx1 - 50, tb + 40, 1, bx1 - 50, tb);
   p.balloon(x1 + 58, ty - 34, 2, x1 + capW / 2, ty - 2);
   p.balloon(ports[ports.length - 1] + 46, ty - fitH - 30, 3, ports[ports.length - 1] + fitW / 2, ty - fitH + 8);
-  p.balloon(x0 - capW - 6, fy - 62, 4, x0 - capW - 16, fy - 11);
+  p.balloon(cx0 - 6, fy - 62, 4, cx0 - 16, fy - 11);
 
   // ---------- SECTION A-A ----------
   const sx = 880;
@@ -408,21 +470,22 @@ export function drawingSvg(s: ConfigState, c: DrawingColors = SCREEN_COLORS): st
   p.hdim(sx, sx + S, sy + 18 + S + 30, sy + 18 + S, `□${TUBE_MM} [1.50]`);
   p.line(sx + S - wall / 2, sy + 18 + S / 2, sx + S + 34, sy + 18 + S / 2 + 30, 0.5);
   p.arrow(sx + S + 34, sy + 18 + S / 2 + 30, sx + S - wall / 2, sy + 18 + S / 2);
-  p.text(sx + S + 36, sy + 18 + S / 2 + 44, "t = 3.0*", 10);
+  p.text(sx + S + 10, sy + 18 + S / 2 + 44, `t = ${WALL_MM} [${WALL_IN}]`, 10);
   p.text(fx + fw / 2 + 8, ftop - 4, "PORT, ITEM 3", 10);
 
   // ---------- PARTS LIST ----------
   const bomX = 640;
-  const bomY = 470;
   const cols = [0, 34, 70, 300];
   const bom: Array<[string, string, string, string]> = [
+    ...extraBom.reverse(),
     ["4", "1", `INLET/OUTLET FITTING, ${feedEnd} END*`, `${s.material} SS`],
     ["3", String(s.ports), portWord, s.qdc === "ORB" ? `${s.material} SS` : "PER QDC MFR"],
     ["2", "2", "END CAP, PLATE*", `${s.material} SS`],
-    ["1", "1", `TUBE, SQ ${TUBE_MM} [1.50], L ${lenMM}`, `${s.material} SS`],
+    ["1", "1", `TUBE, SQ ${TUBE_MM} [1.50] X ${WALL_MM} [${WALL_IN}] WALL, L ${lenMM}`, `${s.material} SS`],
     ["ITEM", "QTY", "DESCRIPTION", "MATERIAL"],
   ];
   const rh = 15;
+  const bomY = 545 - rh * bom.length;
   p.rect(bomX, bomY, 430, rh * bom.length, 1.2);
   bom.forEach((r, i) => {
     const y = bomY + rh * i;
@@ -443,7 +506,33 @@ export function drawingSvg(s: ConfigState, c: DrawingColors = SCREEN_COLORS): st
     s.whips === "yes" ? "7. HOSE WHIPS ON SEPARATE DRAWING." : "7. DIMS IN MM [IN]. * = TO BE CONFIRMED.",
     ...(s.whips === "yes" ? ["8. DIMS IN MM [IN]. * = TO BE CONFIRMED."] : []),
   ];
-  notes.forEach((n, i) => p.text(48, 470 + i * 16, n, 10.5, "start", i === 0 ? ' font-weight="600"' : ""));
+  notes.forEach((n, i) => p.text(48, 492 + i * 15, n, 10, "start", i === 0 ? ' font-weight="600"' : ""));
+
+  // ---------- PORT LAYOUT (whole set, for quoting) ----------
+  const ox = 120;
+  const ow = 440;
+  const oy = 428;
+  p.text(48, oy - 6, `PORT LAYOUT, SET OF 2: ${s.ports * 2} PORTS TOTAL`, 11, "start", ' font-weight="600"');
+  const pitchPx = (portPitchMM(s) / lenMM) * ow;
+  const span = pitchPx * (s.ports - 1);
+  const start = ox + (ow - span) / 2;
+  const rowsO: Array<[string, number]> = [
+    ["SUPPLY", oy + 12],
+    ["RETURN", oy + 34],
+  ];
+  for (const [label, y] of rowsO) {
+    p.text(48, y + 4, label, 9.5);
+    p.rect(ox, y - 3, ow, 6, 0.9);
+    for (let i = 0; i < s.ports; i++) {
+      const x = start + pitchPx * i;
+      p.obj(x, y - 3, x, y - 7, 0.9);
+      p.o += `<circle cx="${f1(x)}" cy="${f1(y - 9)}" r="1.7" fill="none" stroke="${c.ink}" stroke-width="0.8"/>`;
+    }
+    const topX = topLeft ? ox : ox + ow;
+    if (s.bleed === "yes") p.path(`M${topX - 3} ${y - 3}L${topX} ${y - 10}L${topX + 3} ${y - 3}Z`, 0.6, c.ink, c.ink);
+    if (s.shutoff === "yes") p.rect(topLeft ? ox - 9 : ox + ow + 1, y - 4, 8, 8, 0.9);
+    p.text(ox + ow + 16, y + 4, `${s.ports} PORTS`, 9.5);
+  }
 
   // ---------- REVISION BLOCK ----------
   const rvX = 760;
@@ -521,6 +610,7 @@ export function packetText(s: ConfigState, r: Requester = {}): string {
     "Feed:             " +
       (s.feed === "TOP" ? "Top" : "Bottom") +
       (s.whips === "yes" ? " · EPDM hose whips, 12 in, pre-assembled" : " · QDCs on header"),
+    "Top valves:       " + topValves(s) + (s.bleed === "yes" || s.shutoff === "yes" ? " (each header; priced on quote)" : ""),
     "Test level:       " + TEST_LABEL[s.test],
     `Quantity:         ${s.qty} set${s.qty > 1 ? "s" : ""}`,
     "",

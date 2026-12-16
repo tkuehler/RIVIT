@@ -65,6 +65,19 @@ describe("drawing + packet", () => {
   it("is monochrome with no dashed or dotted lines", () => {
     expect(drawingSvg(DEFAULT_STATE)).not.toMatch(/accent|var\(--|#c4554b|dasharray/);
   });
+  it("adds top valves to part number, drawing and parts list", () => {
+    const st = s({ bleed: "yes", shutoff: "yes" });
+    expect(partCode(st)).toBe("RVT-42U-36P-304L-UQD-BOT-BV-SV-HYDHE");
+    const svg = drawingSvg(st);
+    expect(svg).toContain("AIR BLEED VALVE");
+    expect(svg).toContain("BALL VALVE, SHUTOFF");
+    expect(drawingSvg(DEFAULT_STATE)).not.toContain("BALL VALVE");
+  });
+  it("shows the whole set's port count and the 0.120 in wall", () => {
+    const svg = drawingSvg(s({ ports: 42 }));
+    expect(svg).toContain("SET OF 2: 84 PORTS TOTAL");
+    expect(svg).toContain("3.05 [0.120] WALL");
+  });
   it("notes hose whips go on a separate drawing", () => {
     expect(drawingSvg(s({ whips: "yes" }))).toContain("HOSE WHIPS ON SEPARATE DRAWING");
   });
