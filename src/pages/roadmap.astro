@@ -1,0 +1,36 @@
+---
+// Roadmap (Dec 16, 2026, Travis): site focuses on manifolds; cold plates and rotors live here.
+// Sourced approach notes only. No specs, prices, lead times or performance claims until the design guide lands.
+// Rotors only for micro actuators (Travis confirmed Dec 12, 2026; handoff had said stators).
+import Base from "../layouts/Base.astro";
+import PageHead from "../components/PageHead.astro";
+import FactRows from "../components/FactRows.astro";
+import CtaBand from "../components/CtaBand.astro";
+const coldPlates: Array<[string, string]> = [
+  ["Copper where heat moves", "Stainless runs ~15–16 W/m·K, copper ~390. The base touching the chip stays copper."],
+  ["Powder where shape matters", "Powder-metal housing and flow paths. Hybrid PM body + copper base, or copper MIM."],
+  ["Sealed porosity", "Sintered parts keep connected pores. Vacuum impregnation closes the leak path."],
+  ["Tested like our manifolds", "Helium leak tested. OCP cold-plate bar: <0.6 SCCM."],
+];
+const rotors: Array<[string, string]> = [
+  ["Soft magnetic composite", "Insulated iron powder, pressed to net shape. An established powder-metal route for motor cores."],
+  ["3D flux paths", "Pressed geometry, not stacked laminations."],
+  ["Built for small actuators", "Rotors sized for micro actuators."],
+];
+---
+<Base title="Roadmap — RIVIT" description="Powder-metal cold plates and rotors for micro actuators, in development at RIVIT.">
+  <PageHead kicker="Roadmap" title="What's <span class='out'>next.</span>" sub="Manifolds ship today. These lines are in development; specs follow the design guide." image="/images/engineering.jpg" />
+  <section id="cold-plates">
+    <div class="wrap">
+      <div class="sec-head"><span class="eyebrow">02 · Direct-to-chip · In development</span><h2>Powder-metal cold plates.</h2></div>
+      <FactRows rows={coldPlates} />
+    </div>
+  </section>
+  <section id="rotors">
+    <div class="wrap">
+      <div class="sec-head"><span class="eyebrow">03 · Micro actuators · In development</span><h2>Powder-metal rotors.</h2></div>
+      <FactRows rows={rotors} />
+    </div>
+  </section>
+  <CtaBand title="Building on our roadmap?" href="/contact?product=roadmap" label="Talk to us" />
+</Base>

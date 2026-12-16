@@ -1,0 +1,20 @@
+---
+const lines = [
+  { href: "/roadmap#cold-plates", no: "02", name: "Cold plates", note: "Powder metal · direct-to-chip" },
+  { href: "/roadmap#rotors", no: "03", name: "Rotors", note: "Powder metal · micro actuators" },
+];
+---
+<section id="roadmap-teaser">
+  <div class="wrap">
+    <div class="sec-head"><span class="eyebrow">Roadmap</span><h2>Next from the same shop.</h2></div>
+    <div class="lines">
+      {lines.map((l) => (
+        <a class="line" href={l.href}>
+          <span class="no">{l.no}</span>
+          <span class="name">{l.name}</span>
+          <span class="meta"><b>In development</b>{l.note}</span>
+        </a>
+      ))}
+    </div>
+  </div>
+</section>

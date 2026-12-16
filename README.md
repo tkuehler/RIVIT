@@ -31,6 +31,7 @@ Static output: `dist/` deploys to any static host. On Railway, `railway.json` ru
 - Images are real files instead of 1.5 MB of inlined base64.
 - The configurator's default state, drawing and spec lines are rendered at build time, so the section is complete before JavaScript loads.
 - Fixed: on **Top feed** the SUPPLY/RETURN and CDU IN/OUT labels overlapped the feed lines.
+- v0.7: site focuses on manifolds. Home hero is an interactive 3D manifold set (three.js, `src/lib/three/`, from the CAD configurator branch) with a callout list, leader line, hover popups and click-to-zoom; static render `public/images/manifold-hero.jpg` shows until WebGL loads. Cold plates and rotors moved to `/roadmap` (old URLs redirect). `/manifolds` opens with How it works, then a clean configurator; drawing and estimate open on screen after the visitor enters an email.
 - v0.6: top bleed-valve and shutoff-valve options; whole-set port layout on the drawing; 0.120 in wall.
 - v0.5: configurator drawing is now a full fabrication sheet (B-size border, front view with break, section A-A, weld symbols, balloons, parts list, notes, rev + title block). 1U pitch; values marked * are TBC.
 - v0.4: split into pages (/, /manifolds, /testing, /cold-plates, /rotors, /contact), copy cut to the bone, lean powder-metal cold plate and rotor pages (no specs until the design guide).
@@ -63,11 +64,14 @@ Quick check of a flat side as a long plate with fixed edges, stress ≈ 0.5 · p
 
 0.083 in only works if the rating stays at the 50 psig OCP basis. 0.120 in also gives the 36–48 welded bosses more heat sink, so there's less burn-through and less bow. This is a hand estimate. Confirm it with hydro and burst tests on the first article. Supplier range for this product is 1.5–4 mm wall (Fushun listing in research/).
 
+## Lead capture
+
+The configurator's email step is front-end only. The drawing and estimate open on screen right away, and the email is remembered in the visitor's browser so they skip the step next time. It is **not sent anywhere** until a backend exists: set `PUBLIC_LEAD_ENDPOINT` at build time (Railway variable) to a URL that accepts a JSON POST `{ email, name, company, partNo, config, source }`. Nothing on the site promises an emailed copy.
+
 ## Not built yet
 
-- Quote form backend (form → email/CRM). Right now the packet is generated in the browser only.
+- Lead/quote backend: store the configurator email + config and email the drawing PDF (see Lead capture).
 - Real pricing engine (QDC price list, fab rates, test costs).
-- CAD viewer from the OCP ORv3 STEP file.
 - Analytics, SEO pass (sitemap, canonical, OG image), legal/terms pages.
 - Cold plate and rotor specs (waiting on Travis's design guide; no invented specs).
 

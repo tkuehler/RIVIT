@@ -14,10 +14,14 @@
     "@astrojs/check": "^0.9.12",
     "astro": "^7.5.1",
     "serve": "^14.2.8",
+    "three": "^0.187.0",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"
   },
   "engines": {
     "node": ">=22.12"
+  },
+  "devDependencies": {
+    "@types/three": "^0.187.0"
   }
 }

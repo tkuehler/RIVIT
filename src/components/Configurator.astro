@@ -1,16 +1,16 @@
 ---
-import { DEFAULT_STATE, DRAWING_VIEWBOX, drawingSvg, estimate, money, specLines } from "../lib/configurator";
-// Server-render the default configuration so the section is complete before JS loads.
-const initSvg = drawingSvg(DEFAULT_STATE);
+// v0.7 (Dec 16, 2026, Travis): clean tool first. Drawing and estimate stay hidden until the
+// visitor gives an email, then open on this page. The email is only sent anywhere if
+// PUBLIC_LEAD_ENDPOINT is set at build time (see README "Lead capture").
+import { DEFAULT_STATE, DRAWING_VIEWBOX, specLines } from "../lib/configurator";
 const initLines = specLines(DEFAULT_STATE);
-const initEst = estimate(DEFAULT_STATE);
 ---
 <!-- ================= CONFIGURATOR ================= -->
-<section id="configure" class="first">
+<section id="configure">
   <div class="wrap">
     <div class="sec-head">
       <span class="eyebrow">Configurator</span>
-      <h2>Spec it. See it. Quote it.</h2>
+      <h2>Spec your set.</h2>
     </div>
 
     <div class="config-shell">
@@ -18,10 +18,6 @@ const initEst = estimate(DEFAULT_STATE);
         <div class="code"><span>PART&nbsp;</span><span id="partCode" style="color:var(--ink)">RVT-42U-36P-304L-UQD-BOT-HYDHE</span></div>
         <span class="pill" id="stockPill">Standard configuration</span>
       </div>
-      <div class="drawing-row"><div class="drawing-scroll"><figure class="drawing-box" style="margin:0">
-            <svg id="configSvg" viewBox={DRAWING_VIEWBOX} role="img" aria-label="Live drawing of your configured manifold pair" style="width:100%;height:auto;display:block" set:html={initSvg}></svg>
-            <figcaption><span id="drawingTitle">RVT-42U-36P · Supply / Return</span><span>Rev A · NTS</span></figcaption>
-          </figure></div></div>
       <div class="config-grid">
         <form class="config-form" id="configForm" aria-label="Manifold configurator">
           <fieldset class="field">
@@ -108,23 +104,50 @@ const initEst = estimate(DEFAULT_STATE);
         </form>
 
         <div class="config-out">
-
+          <div class="ports-total"><b id="portsTotal">72</b><span>ports total · set of 2 headers</span></div>
           <ul class="spec-lines" id="specLines">{initLines.map(([k, v]) => <li><span>{k}</span><b>{v}</b></li>)}</ul>
 
+          <div class="gate" id="gate">
+            <button type="button" class="btn btn-solid gate-open" id="gateOpen">Get drawing + quote</button>
+            <form class="gate-form form-card" id="gateForm" hidden novalidate>
+              <p class="gate-lede">Enter your email and your drawing and estimate open right here.</p>
+              <label for="qEmail">Work email</label>
+              <input id="qEmail" name="email" type="email" autocomplete="email" placeholder="you@company.com" required />
+              <div class="gate-two">
+                <div><label for="qName">Name <small>optional</small></label><input id="qName" name="name" autocomplete="name" /></div>
+                <div><label for="qCompany">Company <small>optional</small></label><input id="qCompany" name="company" autocomplete="organization" /></div>
+              </div>
+              <button type="submit" class="btn btn-solid" id="gateSubmit">Show drawing + quote</button>
+              <p class="status" id="gateStatus" role="status"></p>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <div class="results" id="results" hidden>
+        <div class="drawing-row"><div class="drawing-scroll"><figure class="drawing-box" style="margin:0">
+              <svg id="configSvg" viewBox={DRAWING_VIEWBOX} role="img" aria-label="Drawing of your configured manifold pair" style="width:100%;height:auto;display:block"></svg>
+              <figcaption><span id="drawingTitle">RVT-42U-36P · Supply / Return</span><span>Rev A · NTS</span></figcaption>
+            </figure></div></div>
+        <div class="results-foot">
           <div class="price-block">
             <div class="price-row">
-              <div class="price" id="priceOut">{money(initEst.perSet)} <small>prototype est. per set</small></div>
+              <div class="price" id="priceOut">— <small>prototype est. per set</small></div>
               <div class="lead"><b id="leadOut">2–4 weeks</b><span>target ship window</span></div>
             </div>
             <div class="breakdown" id="breakdown"></div>
+          </div>
+          <div>
+            <label class="notes-label" for="qNotes">Notes for the quote</label>
+            <textarea id="qNotes" class="notes" placeholder="Exact QDC part numbers, loop pressure and fluid, test criteria, need-by date"></textarea>
             <div class="config-actions">
-              <button type="button" class="btn btn-solid" id="downloadPacket">Download drawing + quote packet</button>
-              <button type="button" class="btn btn-line" id="copySpec">Copy spec</button>
+              <button type="button" class="btn btn-solid" id="downloadPacket">Download drawing + quote</button>
+              <button type="button" class="btn btn-line" id="copyPacket">Copy packet</button>
             </div>
-            <p class="fineprint">Prototype estimate, anchored to published catalog pricing ($7,716–$9,259 for the one verifiable catalog manifold) and distributor QDC pricing. Not a quote.</p>
             <p class="status" id="configStatus" role="status"></p>
           </div>
         </div>
+        <p class="fineprint results-fine">Prototype estimate, anchored to published catalog pricing ($7,716–$9,259 for the one verifiable catalog manifold) and distributor QDC pricing. Not a quote. Changes above update this drawing and estimate.</p>
       </div>
     </div>
   </div>
