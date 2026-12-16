@@ -17,6 +17,7 @@ import {
   type ConfigState,
   type Requester,
 } from "../lib/configurator";
+import { specSheet } from "../lib/specsheet";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T | null;
 
@@ -108,6 +109,34 @@ export function initConfigurator(): void {
     }
 
     setText("packetPreview", packetText(state, requester()));
+
+    const sheet = $("specSheet");
+    if (sheet && unlocked) {
+      const sp = specSheet(state);
+      const star = (t?: boolean) => (t ? '<sup title="To be confirmed">*</sup>' : "");
+      sheet.innerHTML = `
+        <div class="ss-head"><span class="eyebrow">Spec sheet · ${escHtml(code)}</span></div>
+        <div class="ss-figs">
+          <div><b>${sp.setDryKg}</b><span>kg dry, set of 2<br/>weldments only</span></div>
+          <div><b>${sp.setFilledKg}</b><span>kg filled</span></div>
+          <div><b>${sp.setVolumeL}</b><span>L internal volume</span></div>
+          <div><b>${state.ports * 2}</b><span>ports total</span></div>
+        </div>
+        <div class="ss-grid">
+          <table class="ss-table"><thead><tr><th>Component</th><th>Detail</th><th>Material</th></tr></thead><tbody>
+          ${sp.materials
+            .map((r) => `<tr><td data-k="Component">${escHtml(r.component)}${star(r.tbc)}</td><td data-k="Detail">${escHtml(r.detail)}</td><td data-k="Material">${escHtml(r.material)}</td></tr>`)
+            .join("")}
+          </tbody></table>
+          <div>
+            <table class="ss-table"><thead><tr><th>Rating</th><th>Value</th></tr></thead><tbody>
+            ${sp.ratings.map(([k, v, t]) => `<tr><td data-k="Rating">${escHtml(k)}${star(t)}</td><td data-k="Value">${escHtml(v)}</td></tr>`).join("")}
+            </tbody></table>
+            <p class="ss-wet"><span class="eyebrow">Wetted materials</span>${sp.wetted.map(escHtml).join(" · ")}</p>
+            <p class="fineprint">* To be confirmed on your quote. Weights are calculated for the header weldments (tube and end caps) and exclude fittings, disconnects and hoses.</p>
+          </div>
+        </div>`;
+    }
   }
 
   // Segmented buttons: data-group on the container names the state key.

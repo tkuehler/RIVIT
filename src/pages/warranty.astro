@@ -1,0 +1,116 @@
+---
+// Warranty + terms of sale (Dec 16, 2026, Travis): positioned on "no lock-in".
+// EVERYTHING in <span class="tbc"> is a PROPOSED value: not approved by RIVIT, not reviewed by counsel.
+// Do not remove the draft banner until Travis signs off and a lawyer has reviewed the page.
+// Written from scratch; competitor documents were used only to list which topics a warranty must cover.
+import Base from "../layouts/Base.astro";
+import PageHead from "../components/PageHead.astro";
+import CtaBand from "../components/CtaBand.astro";
+const compare: Array<[string, string, string]> = [
+  ["Mix with other brands", "Full coverage with any CDU, hose or coupling", "Some shorten coverage unless the whole loop is one brand"],
+  ["Swap a quick disconnect", "Allowed. The header stays covered", "Some void coverage if connectors are removed"],
+  ["Coverage period", "<span class='tbc'>24 months</span> from ship date", "12 months is common"],
+  ["Leak at a RIVIT weld", "<span class='tbc'>Advance replacement</span> ships before the return", "Repair or replace after inspection is common"],
+  ["Your test record", "Ships with the serial number; we use it to close claims fast", "Varies"],
+];
+---
+<Base title="Warranty & terms — RIVIT" description="RIVIT rack manifold warranty and terms of sale. No lock-in: coverage holds with any CDU, hose or coupling.">
+  <PageHead kicker="Warranty & terms of sale" title="No <span class='out'>lock-in.</span>" sub="Our warranty covers our work, whatever else is on your loop." image="/images/testing.jpg" />
+
+  <section class="first-tight">
+    <div class="wrap">
+      <p class="draft-banner"><b>Draft.</b> Terms marked <span class="tbc">like this</span> are proposed and not yet in effect. Your quote states the terms that apply to your order.</p>
+
+      <div class="sec-head"><span class="eyebrow">At a glance</span><h2>What's different.</h2></div>
+      <div class="table-card">
+        <table>
+          <thead><tr><th></th><th>RIVIT</th><th>Common OEM terms</th></tr></thead>
+          <tbody>
+            {compare.map(([k, a, b]) => (
+              <tr><td data-k="">{k}</td><td data-k="RIVIT" set:html={a} /><td data-k="Common OEM terms">{b}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="warranty">
+    <div class="wrap terms">
+      <div class="sec-head"><span class="eyebrow">Limited warranty</span><h2>The warranty.</h2></div>
+      <div class="terms-grid">
+        <article>
+          <h3>01 Coverage</h3>
+          <p>RIVIT warrants the parts it makes (header tube, end caps, port bosses and every weld) to be free of defects in material and workmanship for <span class="tbc">24 months</span> from the ship date.</p>
+          <p>Bought-in parts (quick disconnects, valves, hoses, clamps) carry their maker's warranty. We file and manage that claim for you.</p>
+        </article>
+        <article>
+          <h3>02 No lock-in</h3>
+          <p>Coverage does not depend on the brand of your CDU, hoses, couplings or cold plates.</p>
+          <p>Replacing a quick disconnect or fitting at its ORB port, done to the installation guide, does not void the header warranty. Only the replaced part leaves our coverage.</p>
+        </article>
+        <article>
+          <h3>03 Remedy</h3>
+          <p>We repair, replace or refund the defective part, at our choice.</p>
+          <p>For a leak at a RIVIT weld or port boss we offer <span class="tbc">advance replacement</span>: the new set ships first, and you return the failed one.</p>
+        </article>
+        <article>
+          <h3>04 Your side</h3>
+          <p>Install and commission to the <span class="tbc">RIVIT Installation Guide</span>. Keep coolant inside the <span class="tbc">RIVIT Fluid Quality Guide</span>, based on ASHRAE liquid-cooling guidance.</p>
+          <p>Not covered: freeze damage, fluid outside the guide, physical damage, modification of the welded header, and normal wear of seals.</p>
+        </article>
+        <article>
+          <h3>05 Making a claim</h3>
+          <p>Email the serial number, photos and a short description. We reply with a return authorization and pull your test record from the dossier.</p>
+          <p>Claims must be made within the coverage period and <span class="tbc">30 days</span> of finding the defect.</p>
+        </article>
+        <article>
+          <h3>06 Limits</h3>
+          <p>Our total liability for a claim is limited to <span class="tbc">the price paid for the affected set</span>. We are not liable for indirect or consequential losses, <span class="tbc">except as stated in your quote</span>.</p>
+          <p>This warranty replaces all implied warranties to the extent the law allows.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="terms">
+    <div class="wrap terms">
+      <div class="sec-head"><span class="eyebrow">Terms of sale</span><h2>Ordering a configured set.</h2></div>
+      <div class="terms-grid">
+        <article>
+          <h3>Orders</h3>
+          <p>An order is binding once we confirm it in writing. Prices hold for <span class="tbc">30 days</span> from the quote date.</p>
+        </article>
+        <article>
+          <h3>Changes + cancellation</h3>
+          <p>Every set is built to your configuration. Changes and cancellations are free until you approve the drawing. After that: <span class="tbc">25%</span> once material is released and <span class="tbc">100%</span> once welding has started.</p>
+        </article>
+        <article>
+          <h3>Returns</h3>
+          <p>Configured sets are not returnable except under the warranty. If we shipped the wrong thing, we pay to put it right, freight included.</p>
+        </article>
+        <article>
+          <h3>Shipping</h3>
+          <p>FOB New Braunfels, Texas. Risk passes when the carrier takes the shipment. Report shortages or shipping damage within <span class="tbc">15 days</span> of delivery.</p>
+        </article>
+        <article>
+          <h3>Payment</h3>
+          <p><span class="tbc">Net 30</span> with approved credit. <span class="tbc">50% deposit</span> on first orders.</p>
+        </article>
+        <article>
+          <h3>Application + compliance</h3>
+          <p>You choose the configuration and confirm it suits your system and meets the codes that apply to your site. We build and test to the approved drawing.</p>
+        </article>
+        <article>
+          <h3>Third-party parts</h3>
+          <p>Disconnects and valves you select are supplied as made by their manufacturers. Our patent indemnity covers RIVIT-made parts, not combinations with other parts.</p>
+        </article>
+        <article>
+          <h3>Governing law</h3>
+          <p>Texas law and the Uniform Commercial Code as adopted in Texas.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+  <CtaBand title="Questions on terms?" href="/contact" label="Talk to us" />
+</Base>

@@ -387,3 +387,32 @@ section.first{padding-top:clamp(120px,14vw,180px);border-top:none}
 @media(max-width:860px){.results-foot{grid-template-columns:minmax(0,1fr)}.gate-two{grid-template-columns:1fr}}
 .down-cta{margin-top:clamp(28px,4vw,44px)}
 @media(min-width:961px){.config-out{position:sticky;top:80px;align-self:start}}
+
+/* ---------- v0.7: configured spec sheet ---------- */
+.specsheet{padding:8px 24px 8px;border-top:1px solid var(--line2)}
+.ss-head{padding:18px 0 14px}
+.ss-figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line2);border-bottom:1px solid var(--line);margin-bottom:22px}
+.ss-figs div{padding:16px 16px 16px 0}
+.ss-figs div+div{padding-left:16px;border-left:1px solid var(--line)}
+.ss-figs b{display:block;font-family:var(--display);font-weight:800;font-size:clamp(1.8rem,3vw,2.6rem);line-height:1}
+.ss-figs span{display:block;font-family:var(--mono);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);margin-top:6px}
+.ss-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+.ss-table{font-size:.88rem}
+.ss-table th,.ss-table td{padding:9px 12px 9px 0}
+.ss-table sup{color:var(--ink3);margin-left:2px}
+.ss-wet{margin-top:18px;color:var(--ink2);font-size:.9rem}
+.ss-wet .eyebrow{margin-bottom:6px}
+@media(max-width:860px){.ss-grid{grid-template-columns:minmax(0,1fr)}.ss-figs{grid-template-columns:repeat(2,minmax(0,1fr))}.ss-figs div:nth-child(3){padding-left:0;border-left:none}}
+
+/* ---------- v0.7: warranty ---------- */
+section.first-tight{padding-top:clamp(48px,6vw,80px)}
+.draft-banner{border:1px solid var(--line2);border-left:2px solid var(--accent);padding:14px 18px;color:var(--ink2);margin-bottom:clamp(40px,5vw,64px);max-width:80ch}
+.draft-banner b{color:var(--ink)}
+.tbc{border-bottom:1px dashed var(--accent);color:var(--ink);padding-bottom:1px}
+.terms-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line2)}
+.terms-grid article{padding:24px 24px 18px 0;border-bottom:1px solid var(--line)}
+.terms-grid article:not(:nth-child(3n+1)){padding-left:24px;border-left:1px solid var(--line)}
+.terms-grid h3{font-size:1.15rem;margin-bottom:10px}
+.terms-grid p{color:var(--ink2);font-size:.94rem}
+.terms-grid p+p{margin-top:10px}
+@media(max-width:920px){.terms-grid{grid-template-columns:minmax(0,1fr)}.terms-grid article:not(:nth-child(3n+1)){padding-left:0;border-left:none}}
