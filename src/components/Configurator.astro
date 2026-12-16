@@ -1,5 +1,5 @@
 ---
-import { DEFAULT_STATE, drawingSvg, estimate, money, specLines } from "../lib/configurator";
+import { DEFAULT_STATE, DRAWING_VIEWBOX, drawingSvg, estimate, money, specLines } from "../lib/configurator";
 // Server-render the default configuration so the section is complete before JS loads.
 const initSvg = drawingSvg(DEFAULT_STATE);
 const initLines = specLines(DEFAULT_STATE);
@@ -18,6 +18,10 @@ const initEst = estimate(DEFAULT_STATE);
         <div class="code"><span>PART&nbsp;</span><span id="partCode" style="color:var(--ink)">RVT-42U-36P-304L-UQD-BOT-HYDHE</span></div>
         <span class="pill" id="stockPill">Standard configuration</span>
       </div>
+      <div class="drawing-row"><div class="drawing-scroll"><figure class="drawing-box" style="margin:0">
+            <svg id="configSvg" viewBox={DRAWING_VIEWBOX} role="img" aria-label="Live drawing of your configured manifold pair" style="width:100%;height:auto;display:block" set:html={initSvg}></svg>
+            <figcaption><span id="drawingTitle">RVT-42U-36P · Supply / Return</span><span>Rev A · NTS</span></figcaption>
+          </figure></div></div>
       <div class="config-grid">
         <form class="config-form" id="configForm" aria-label="Manifold configurator">
           <fieldset class="field">
@@ -91,10 +95,6 @@ const initEst = estimate(DEFAULT_STATE);
         </form>
 
         <div class="config-out">
-          <figure class="drawing-box" style="margin:0">
-            <svg id="configSvg" viewBox="0 0 560 420" role="img" aria-label="Live drawing of your configured manifold pair" style="width:100%;height:auto;display:block" set:html={initSvg}></svg>
-            <figcaption><span id="drawingTitle">RVT-42U-36P · Supply / Return</span><span>Rev A · NTS</span></figcaption>
-          </figure>
 
           <ul class="spec-lines" id="specLines">{initLines.map(([k, v]) => <li><span>{k}</span><b>{v}</b></li>)}</ul>
 

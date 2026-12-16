@@ -126,167 +126,380 @@ export function copySpecText(s: ConfigState): string {
 /* ---------- drawing ---------- */
 
 export interface DrawingColors {
-  /** Object lines and text. */
+  /** Sheet background. */
+  paper: string;
+  /** Object lines and lettering. */
   ink: string;
-  /** Dimension, extension and leader lines; frame. */
+  /** Dimension, extension, leader and hatch lines. */
   thin: string;
-  /** Secondary text. */
-  muted: string;
 }
 
-/** On-page colours (CSS variables) and print colours for the downloaded sheet. */
-export const SCREEN_COLORS: DrawingColors = {
-  ink: "var(--ink)",
-  thin: "var(--ink3)",
-  muted: "var(--ink2)",
-};
-export const PRINT_COLORS: DrawingColors = {
-  ink: "#111111",
-  thin: "#555555",
-  muted: "#333333",
-};
+/** The drawing is always a paper sheet, on screen and in the download. */
+export const SCREEN_COLORS: DrawingColors = { paper: "#f6f5f1", ink: "#121212", thin: "#3a3a3a" };
+export const PRINT_COLORS: DrawingColors = { paper: "#ffffff", ink: "#000000", thin: "#2a2a2a" };
 
+export const SHEET_W = 1100;
+export const SHEET_H = 712;
 /** viewBox for drawingSvg(). */
-export const DRAWING_VIEWBOX = "0 0 560 420";
+export const DRAWING_VIEWBOX = `0 0 ${SHEET_W} ${SHEET_H}`;
 
-const MONO = "IBM Plex Mono,monospace";
+const FONT = "Barlow,Arial Narrow,Arial,sans-serif";
+const IN = 25.4;
+/** Port pitch: 1U (44.45 mm), matching rack-unit spacing on catalog manifolds. */
+export const PORT_PITCH_MM = 44.45;
+/** Unported length at each end (mm). TBC: placeholder, same as the CAD configurator. */
+export const END_ZONE_MM = 150;
 
-function txt(x: number, y: number, s: string, fill: string, size = 9.5, anchor = "start", extra = ""): string {
-  return `<text x="${x}" y="${y}" fill="${fill}" font-family="${MONO}" font-size="${size}" text-anchor="${anchor}"${extra}>${s}</text>`;
+/** 1U pitch when the ports fit the header; otherwise equal spacing within the ported length. */
+export function portPitchMM(s: ConfigState): number {
+  const usable = HEIGHT_MM[s.height] - 2 * END_ZONE_MM;
+  return (s.ports - 1) * PORT_PITCH_MM <= usable ? PORT_PITCH_MM : usable / (s.ports - 1);
 }
-function ln(x1: number, y1: number, x2: number, y2: number, stroke: string, w = 0.75): string {
-  return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${stroke}" stroke-width="${w}"/>`;
-}
-/** Filled arrowhead pointing from (x1,y1) toward (x2,y2), tip at (x2,y2). */
-function arrow(x1: number, y1: number, x2: number, y2: number, fill: string): string {
-  const a = Math.atan2(y2 - y1, x2 - x1);
-  const L = 7;
-  const W = 2.2;
-  const bx = x2 - L * Math.cos(a);
-  const by = y2 - L * Math.sin(a);
-  const px = -Math.sin(a) * W;
-  const py = Math.cos(a) * W;
-  const f = (n: number) => n.toFixed(2);
-  return `<path d="M${f(x2)} ${f(y2)}L${f(bx + px)} ${f(by + py)}L${f(bx - px)} ${f(by - py)}Z" fill="${fill}"/>`;
-}
-/** Dimension line with arrowheads at both ends. */
-function dim(x1: number, y1: number, x2: number, y2: number, c: string): string {
-  return ln(x1, y1, x2, y2, c, 0.6) + arrow(x2, y2, x1, y1, c) + arrow(x1, y1, x2, y2, c);
-}
+/** Header tube: 1.5 in square. */
+export const TUBE_MM = 38.1;
+
+const f1 = (n: number) => n.toFixed(1);
+const f2 = (n: number) => n.toFixed(2);
 function esc(t: string): string {
   return t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
+/** Small SVG pen for engineering line work. */
+class Pen {
+  o = "";
+  constructor(private c: DrawingColors) {}
+  line(x1: number, y1: number, x2: number, y2: number, w = 0.6, col = this.c.thin) {
+    this.o += `<line x1="${f1(x1)}" y1="${f1(y1)}" x2="${f1(x2)}" y2="${f1(y2)}" stroke="${col}" stroke-width="${w}"/>`;
+  }
+  obj(x1: number, y1: number, x2: number, y2: number, w = 1.5) {
+    this.line(x1, y1, x2, y2, w, this.c.ink);
+  }
+  rect(x: number, y: number, w: number, h: number, sw = 1.5, fill = "none", col = this.c.ink) {
+    this.o += `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" fill="${fill}" stroke="${col}" stroke-width="${sw}"/>`;
+  }
+  path(d: string, sw = 0.6, fill = "none", col = this.c.thin) {
+    this.o += `<path d="${d}" fill="${fill}" stroke="${col}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+  }
+  text(x: number, y: number, s: string, size = 11, anchor = "start", extra = "") {
+    this.o += `<text x="${f1(x)}" y="${f1(y)}" fill="${this.c.ink}" font-family="${FONT}" font-size="${size}" text-anchor="${anchor}" letter-spacing=".04em"${extra}>${esc(s)}</text>`;
+  }
+  /** Filled arrowhead with its tip at (x2,y2). */
+  arrow(x1: number, y1: number, x2: number, y2: number) {
+    const a = Math.atan2(y2 - y1, x2 - x1);
+    const L = 8;
+    const W = 2;
+    const bx = x2 - L * Math.cos(a);
+    const by = y2 - L * Math.sin(a);
+    const px = -Math.sin(a) * W;
+    const py = Math.cos(a) * W;
+    this.o += `<path d="M${f2(x2)} ${f2(y2)}L${f2(bx + px)} ${f2(by + py)}L${f2(bx - px)} ${f2(by - py)}Z" fill="${this.c.thin}"/>`;
+  }
+  /** Horizontal dimension between x1 and x2 at height y, with extension lines from yFrom. */
+  hdim(x1: number, x2: number, y: number, yFrom: number, label: string) {
+    const dir = y > yFrom ? 1 : -1;
+    this.line(x1, yFrom + 3 * dir, x1, y + 4 * dir, 0.45);
+    this.line(x2, yFrom + 3 * dir, x2, y + 4 * dir, 0.45);
+    this.line(x1, y, x2, y, 0.5);
+    this.arrow(x2, y, x1, y);
+    this.arrow(x1, y, x2, y);
+    this.text((x1 + x2) / 2, y - 4, label, 11, "middle");
+  }
+  /** Item balloon with a leader to (tx,ty). */
+  balloon(cx: number, cy: number, n: number, tx: number, ty: number) {
+    const a = Math.atan2(ty - cy, tx - cx);
+    this.line(cx + 10 * Math.cos(a), cy + 10 * Math.sin(a), tx, ty, 0.5);
+    this.o += `<circle cx="${f1(tx)}" cy="${f1(ty)}" r="1.6" fill="${this.c.thin}"/>`;
+    this.o += `<circle cx="${f1(cx)}" cy="${f1(cy)}" r="10" fill="${this.c.paper}" stroke="${this.c.ink}" stroke-width="0.8"/>`;
+    this.text(cx, cy + 4, String(n), 11, "middle");
+  }
+  /** Fillet-weld symbol: leader from (tx,ty) to a reference line starting at (rx,ry). */
+  weld(tx: number, ty: number, rx: number, ry: number, note: string, all = false) {
+    this.line(tx, ty, rx, ry, 0.5);
+    this.arrow(rx, ry, tx, ty);
+    this.line(rx, ry, rx + 70, ry, 0.6);
+    // fillet triangle on the arrow side (below the reference line)
+    this.path(`M${rx + 26} ${ry}L${rx + 26} ${ry + 10}L${rx + 36} ${ry}`, 0.8, "none", this.c.ink);
+    if (all) this.o += `<circle cx="${rx}" cy="${ry}" r="4" fill="none" stroke="${this.c.ink}" stroke-width="0.8"/>`;
+    this.text(rx + 74, ry + 4, note, 10);
+  }
+  /** Zig-zag break line, vertical, from y1 to y2 at x. */
+  brk(x: number, y1: number, y2: number) {
+    const m = (y1 + y2) / 2;
+    this.path(`M${x} ${y1 - 8}L${x} ${m - 9}L${x - 6} ${m - 3}L${x + 6} ${m + 3}L${x} ${m + 9}L${x} ${y2 + 8}`, 0.7, "none", this.c.ink);
+  }
+  hatch(x: number, y: number, w: number, h: number, gap = 4) {
+    const id = `h${Math.round(x)}${Math.round(y)}`;
+    this.o += `<clipPath id="${id}"><rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}"/></clipPath><g clip-path="url(#${id})">`;
+    for (let k = -h; k < w; k += gap) this.line(x + k, y + h, x + k + h, y, 0.4);
+    this.o += "</g>";
+  }
+}
+
 /**
- * Preliminary arrangement drawing of the supply/return pair: front view,
- * overall-length and section dimensions, port callout, feed notes and a title
- * block. Single-weight line work, no colour coding. Fits DRAWING_VIEWBOX.
- * Geometry is schematic (NTS); only the labelled values carry meaning.
+ * Header fabrication drawing, laid out like a real print: B-size sheet with
+ * zone border, front view with break lines, section A-A through a port,
+ * fillet-weld callouts, item balloons, parts list, notes, revision block and
+ * title block. One header shown; the return header is the mirror.
+ * Hose whips are excluded (separate drawing). Values marked * are TBC.
  */
 export function drawingSvg(s: ConfigState, c: DrawingColors = SCREEN_COLORS): string {
-  const top = 62;
-  const bottom = 332;
-  const h = bottom - top;
-  const W = 22; // header width on the sheet
-  const sx = 132; // supply header left edge
-  const rx = 262; // return header left edge
-  let o = "";
+  const p = new Pen(c);
+  const lenMM = HEIGHT_MM[s.height];
+  const portWord = s.qdc === "ORB" ? "SAE ORB PORT, PLUGGED" : `WELD-ON PORT FOR ${QDC_LABEL[s.qdc].toUpperCase()}`;
+  const feedEnd = s.feed === "TOP" ? "TOP" : "BOTTOM";
 
-  // sheet frame
-  o += `<rect x="6" y="6" width="548" height="408" fill="none" stroke="${c.thin}" stroke-width="0.75"/>`;
-
-  // headers (object lines)
-  o += `<rect x="${sx}" y="${top}" width="${W}" height="${h}" fill="none" stroke="${c.ink}" stroke-width="1.4"/>`;
-  o += `<rect x="${rx}" y="${top}" width="${W}" height="${h}" fill="none" stroke="${c.ink}" stroke-width="1.4"/>`;
-  // end caps
-  for (const x of [sx, rx]) {
-    o += ln(x, top + 5, x + W, top + 5, c.ink, 0.8) + ln(x, bottom - 5, x + W, bottom - 5, c.ink, 0.8);
+  // sheet + border + zones
+  p.rect(0, 0, SHEET_W, SHEET_H, 0, c.paper, c.paper);
+  p.rect(12, 12, SHEET_W - 24, SHEET_H - 24, 0.8);
+  p.rect(28, 28, SHEET_W - 56, SHEET_H - 56, 1.6);
+  const zx = (SHEET_W - 56) / 6;
+  const zy = (SHEET_H - 56) / 4;
+  for (let i = 0; i < 6; i++) {
+    const x = 28 + zx * (i + 0.5);
+    p.text(x, 24, String(6 - i), 9, "middle");
+    p.text(x, SHEET_H - 16, String(6 - i), 9, "middle");
+    if (i) {
+      p.line(28 + zx * i, 12, 28 + zx * i, 28, 0.6);
+      p.line(28 + zx * i, SHEET_H - 28, 28 + zx * i, SHEET_H - 12, 0.6);
+    }
+  }
+  for (let j = 0; j < 4; j++) {
+    const y = 28 + zy * (j + 0.5) + 3;
+    p.text(20, y, "DCBA"[j], 9, "middle");
+    p.text(SHEET_W - 20, y, "DCBA"[j], 9, "middle");
+    if (j) {
+      p.line(12, 28 + zy * j, 28, 28 + zy * j, 0.6);
+      p.line(SHEET_W - 28, 28 + zy * j, SHEET_W - 12, 28 + zy * j, 0.6);
+    }
   }
 
-  // ports
-  const shown = Math.min(s.ports, 24);
-  const stub = s.whips === "yes" ? 30 : 12;
-  const qdcW = 9;
-  const qdcH = Math.max(4, Math.min(8, (h - 40) / shown - 2.5));
-  const ys: number[] = [];
-  for (let i = 0; i < shown; i++) {
-    const y = top + 20 + (h - 40) * (shown === 1 ? 0.5 : i / (shown - 1));
-    ys.push(y);
-    const sEnd = sx + W + stub;
-    o += ln(sx + W, y, sEnd, y, c.ink, s.whips === "yes" ? 1.6 : 1.1);
-    o += `<rect x="${sEnd}" y="${(y - qdcH / 2).toFixed(2)}" width="${qdcW}" height="${qdcH.toFixed(2)}" fill="none" stroke="${c.ink}" stroke-width="0.9"/>`;
-    const rEnd = rx - stub;
-    o += ln(rx, y, rEnd, y, c.ink, s.whips === "yes" ? 1.6 : 1.1);
-    o += `<rect x="${rEnd - qdcW}" y="${(y - qdcH / 2).toFixed(2)}" width="${qdcW}" height="${qdcH.toFixed(2)}" fill="none" stroke="${c.ink}" stroke-width="0.9"/>`;
+  // ---------- FRONT VIEW ----------
+  const T = 34; // tube height on sheet (38.1 mm)
+  const ty = 250; // tube top
+  const tb = ty + T;
+  const x0 = 96; // left end (feed end)
+  const x1 = 776; // right end
+  const capW = 6;
+  const pitch = 56;
+  const firstX = x0 + capW + 58;
+  const bx1 = 430; // break
+  const bx2 = 452;
+  const leftPorts: number[] = [];
+  for (let x = firstX; x < bx1 - 30; x += pitch) leftPorts.push(x);
+  const rightPorts = [x1 - capW - 58 - pitch, x1 - capW - 58];
+  const ports = s.ports <= leftPorts.length + rightPorts.length ? leftPorts.slice(0, Math.max(1, s.ports - 2)) : leftPorts;
+
+  // tube body (outer + inner wall shown dashed? no: solid thin hidden-free; wall shown in section only)
+  for (const [a, b] of [
+    [x0, bx1],
+    [bx2, x1],
+  ] as const) {
+    p.obj(a, ty, b, ty);
+    p.obj(a, tb, b, tb);
   }
-
-  // overall length dimension (left)
-  const dx = 84;
-  o += ln(sx - 4, top, dx - 6, top, c.thin, 0.5) + ln(sx - 4, bottom, dx - 6, bottom, c.thin, 0.5);
-  o += dim(dx, top, dx, bottom, c.thin);
-  const mid = (top + bottom) / 2;
-  o += txt(dx - 6, mid, `${HEIGHT_MM[s.height].toLocaleString("en-US")} [${s.height}]`, c.ink, 10, "middle", ` transform="rotate(-90 ${dx - 6} ${mid})"`);
-
-  // header section dimension (top of supply)
-  const dy = top - 18;
-  o += ln(sx, top - 4, sx, dy - 5, c.thin, 0.5) + ln(sx + W, top - 4, sx + W, dy - 5, c.thin, 0.5);
-  o += ln(sx - 22, dy, sx, dy, c.thin, 0.6) + arrow(sx - 22, dy, sx, dy, c.thin);
-  o += ln(sx + W, dy, sx + W + 22, dy, c.thin, 0.6) + arrow(sx + W + 22, dy, sx + W, dy, c.thin);
-  o += txt(sx + W / 2, dy - 6, "38", c.ink, 10, "middle");
-
-  // view labels
-  o += txt(sx + W / 2, bottom + 30, "SUPPLY", c.ink, 9.5, "middle");
-  o += txt(rx + W / 2, bottom + 30, "RETURN", c.ink, 9.5, "middle");
-
-  // feed connections
-  const fy = s.feed === "TOP" ? top : bottom;
-  const dir = s.feed === "TOP" ? -1 : 1;
-  for (const x of [sx, rx]) {
-    const cx = x + W / 2;
-    o += `<rect x="${cx - 5}" y="${dir < 0 ? fy - 14 : fy}" width="10" height="14" fill="none" stroke="${c.ink}" stroke-width="1.1"/>`;
+  p.brk(bx1, ty, tb);
+  p.brk(bx2, ty, tb);
+  // end caps (plate) with fillet welds
+  for (const [x, dir] of [
+    [x0, -1],
+    [x1, 1],
+  ] as const) {
+    p.rect(dir < 0 ? x - capW : x, ty - 3, capW, T + 6, 1.4);
+    p.obj(x, ty, x, tb, 1.4);
+    p.path(`M${x} ${ty}L${x + 5 * -dir} ${ty}L${x} ${ty - 3}Z`, 0.5, c.ink, c.ink);
+    p.path(`M${x} ${tb}L${x + 5 * -dir} ${tb}L${x} ${tb + 3}Z`, 0.5, c.ink, c.ink);
   }
+  // feed connection on left end cap (CDU side)
+  const fy = ty + T / 2;
+  p.rect(x0 - capW - 30, fy - 11, 30, 22, 1.4);
+  p.obj(x0 - capW - 30, fy - 6, x0 - capW - 44, fy - 6, 1.2);
+  p.obj(x0 - capW - 30, fy + 6, x0 - capW - 44, fy + 6, 1.2);
+  p.obj(x0 - capW - 44, fy - 6, x0 - capW - 44, fy + 6, 1.2);
+  p.path(`M${x0 - capW} ${fy - 11}L${x0 - capW + 4} ${fy - 11}L${x0 - capW} ${fy - 14}Z`, 0.5, c.ink, c.ink);
+  p.path(`M${x0 - capW} ${fy + 11}L${x0 - capW + 4} ${fy + 11}L${x0 - capW} ${fy + 14}Z`, 0.5, c.ink, c.ink);
+  p.text(84, tb + 28, `${feedEnd} END`, 10, "middle");
+  p.text(84, tb + 40, "CDU CONNECTION", 10, "middle");
 
-  // port callout (leader from first return-side QDC)
-  const firstY = ys[0] ?? top + 20;
-  const lx = 336;
-  const ly = 92;
-  o += ln(rx + W + 2, firstY, lx - 4, ly, c.thin, 0.6) + arrow(lx - 4, ly, rx + W + 2, firstY, c.thin);
-  o += txt(lx, ly - 4, `${s.ports}X PORTS PER HEADER, EQ. SP.`, c.ink, 9.5);
-  o += txt(lx, ly + 9, esc(QDC_LABEL[s.qdc].toUpperCase()), c.muted, 9);
-  if (s.whips === "yes") o += txt(lx, ly + 22, "EPDM HOSE WHIPS, 12 IN", c.muted, 9);
-  if (s.ports > shown) o += txt(lx, ly + (s.whips === "yes" ? 35 : 22), `${shown} OF ${s.ports} SHOWN`, c.muted, 9);
+  // port fittings: boss welded into penetration, threaded bore shown by thread lines
+  const fitW = 18;
+  const fitH = 26;
+  const drawFitting = (x: number) => {
+    p.rect(x - fitW / 2, ty - fitH, fitW, fitH, 1.4);
+    p.line(x - 5, ty - fitH, x - 5, ty - fitH + 12, 0.5);
+    p.line(x + 5, ty - fitH, x + 5, ty - fitH + 12, 0.5);
+    p.obj(x - fitW / 2 - 2, ty - fitH + 3, x + fitW / 2 + 2, ty - fitH + 3, 1);
+    // fillet welds at the tube face
+    p.path(`M${x - fitW / 2} ${ty}L${x - fitW / 2 - 5} ${ty}L${x - fitW / 2} ${ty - 5}Z`, 0.5, c.ink, c.ink);
+    p.path(`M${x + fitW / 2} ${ty}L${x + fitW / 2 + 5} ${ty}L${x + fitW / 2} ${ty - 5}Z`, 0.5, c.ink, c.ink);
+    // centre mark
+    p.line(x, ty - fitH - 8, x, ty - fitH - 2, 0.4);
+    p.line(x, tb + 2, x, tb + 8, 0.4);
+  };
+  ports.forEach(drawFitting);
+  rightPorts.forEach(drawFitting);
 
-  // general notes
-  const ny = 168;
-  o += txt(lx, ny, "NOTES:", c.ink, 9.5);
-  const notes = [
-    `1. MATL: ${s.material} SS, PASSIVATED.`,
-    `2. ${s.feed === "TOP" ? "TOP" : "BOTTOM"} FEED, CDU SUPPLY / RETURN.`,
-    `3. TEST: ${TEST_LABEL[s.test].toUpperCase()}.`,
-    "4. DIMS IN MM. SCHEMATIC, NTS.",
+  // cutting plane A-A through first port
+  const ax = ports[0];
+  p.line(ax, ty - fitH - 40, ax, ty - fitH - 22, 2.2, c.ink);
+  p.line(ax, tb + 22, ax, tb + 40, 2.2, c.ink);
+  p.line(ax, ty - fitH - 40, ax + 16, ty - fitH - 40, 0.8);
+  p.arrow(ax, ty - fitH - 40, ax + 18, ty - fitH - 40);
+  p.line(ax, tb + 40, ax + 16, tb + 40, 0.8);
+  p.arrow(ax, tb + 40, ax + 18, tb + 40);
+  p.text(ax + 26, ty - fitH - 36, "A", 13, "middle", ' font-weight="600"');
+  p.text(ax + 26, tb + 44, "A", 13, "middle", ' font-weight="600"');
+
+  // dimensions
+  p.hdim(x0, x1, tb + 74, tb, `${lenMM.toLocaleString("en-US")} [${f2(lenMM / IN)}]  ${s.height}`);
+  const p2 = ports[1] ?? rightPorts[0];
+  const pitchMM = portPitchMM(s);
+  const pitchLabel =
+    pitchMM === PORT_PITCH_MM
+      ? `${s.ports - 1}X ${PORT_PITCH_MM} [${f2(PORT_PITCH_MM / IN)}] = 1U`
+      : `${s.ports - 1}X ${f1(pitchMM)} [${f2(pitchMM / IN)}] EQ SP*`;
+  p.hdim(ports[0], p2, ty - fitH - 58, ty - fitH, pitchLabel);
+  p.text((x0 + x1) / 2, tb + 112, `FRONT VIEW — ${s.ports} PORTS, ${s.ports - ports.length - rightPorts.length} NOT SHOWN AT BREAK`, 11, "middle", ' font-weight="600"');
+
+  // weld callouts
+  const wx = rightPorts[0];
+  p.weld(wx - fitW / 2 - 2, ty - 2, wx - 130, ty - 62, `${s.ports}X TYP, ALL AROUND`, true);
+  p.weld(x1 + 3, tb + 2, x1 + 30, tb + 34, "2X END CAP, ALL AROUND", true);
+
+  // balloons
+  p.balloon(bx1 - 50, tb + 40, 1, bx1 - 50, tb);
+  p.balloon(x1 + 58, ty - 34, 2, x1 + capW / 2, ty - 2);
+  p.balloon(ports[ports.length - 1] + 46, ty - fitH - 30, 3, ports[ports.length - 1] + fitW / 2, ty - fitH + 8);
+  p.balloon(x0 - capW - 6, fy - 62, 4, x0 - capW - 16, fy - 11);
+
+  // ---------- SECTION A-A ----------
+  const sx = 880;
+  const sy = 150;
+  const S = 104; // 38.1 mm at ~2.7x the front view: SCALE 2:1 nominal
+  const wall = 8; // *TBC
+  p.text(sx + S / 2, sy - 56, "SECTION A-A", 12, "middle", ' font-weight="600"');
+  p.text(sx + S / 2, sy - 43, "SCALE 2:1", 10, "middle");
+  // tube wall ring (hatched)
+  p.hatch(sx, sy + 18, S, wall);
+  p.hatch(sx, sy + 18 + S - wall, S, wall);
+  p.hatch(sx, sy + 18, wall, S);
+  p.hatch(sx + S - wall, sy + 18, wall, S);
+  p.rect(sx, sy + 18, S, S, 1.6);
+  p.rect(sx + wall, sy + 18 + wall, S - 2 * wall, S - 2 * wall, 1.2);
+  // penetration + fitting through top wall
+  const fx = sx + S / 2;
+  const fw = 44;
+  const fh = 52;
+  const ftop = sy + 18 - fh + 10;
+  p.rect(fx - fw / 2, ftop, fw, fh, 1.6, c.paper);
+  p.hatch(fx - fw / 2, ftop, 12, fh);
+  p.hatch(fx + fw / 2 - 12, ftop, 12, fh);
+  p.rect(fx - fw / 2, ftop, fw, fh, 1.6);
+  p.obj(fx - fw / 2 + 12, ftop, fx - fw / 2 + 12, ftop + fh, 1);
+  p.obj(fx + fw / 2 - 12, ftop, fx + fw / 2 - 12, ftop + fh, 1);
+  for (let k = 0; k < 6; k++) {
+    const yy = ftop + 4 + k * 4;
+    p.line(fx - fw / 2 + 12, yy, fx - fw / 2 + 15, yy + 2, 0.5);
+    p.line(fx + fw / 2 - 12, yy, fx + fw / 2 - 15, yy + 2, 0.5);
+  }
+  // fillet welds at tube face
+  p.path(`M${fx - fw / 2} ${sy + 18}L${fx - fw / 2 - 10} ${sy + 18}L${fx - fw / 2} ${sy + 8}Z`, 0.6, c.ink, c.ink);
+  p.path(`M${fx + fw / 2} ${sy + 18}L${fx + fw / 2 + 10} ${sy + 18}L${fx + fw / 2} ${sy + 8}Z`, 0.6, c.ink, c.ink);
+  // section dims
+  p.hdim(sx, sx + S, sy + 18 + S + 30, sy + 18 + S, `□${TUBE_MM} [1.50]`);
+  p.line(sx + S - wall / 2, sy + 18 + S / 2, sx + S + 34, sy + 18 + S / 2 + 30, 0.5);
+  p.arrow(sx + S + 34, sy + 18 + S / 2 + 30, sx + S - wall / 2, sy + 18 + S / 2);
+  p.text(sx + S + 36, sy + 18 + S / 2 + 44, "t = 3.0*", 10);
+  p.text(fx + fw / 2 + 8, ftop - 4, "PORT, ITEM 3", 10);
+
+  // ---------- PARTS LIST ----------
+  const bomX = 640;
+  const bomY = 470;
+  const cols = [0, 34, 70, 300];
+  const bom: Array<[string, string, string, string]> = [
+    ["4", "1", `INLET/OUTLET FITTING, ${feedEnd} END*`, `${s.material} SS`],
+    ["3", String(s.ports), portWord, s.qdc === "ORB" ? `${s.material} SS` : "PER QDC MFR"],
+    ["2", "2", "END CAP, PLATE*", `${s.material} SS`],
+    ["1", "1", `TUBE, SQ ${TUBE_MM} [1.50], L ${lenMM}`, `${s.material} SS`],
+    ["ITEM", "QTY", "DESCRIPTION", "MATERIAL"],
   ];
-  notes.forEach((n, i) => (o += txt(lx, ny + 14 + i * 13, esc(n), c.muted, 8.5)));
-
-  // title block
-  const tx = 330;
-  const ty = 290;
-  const tw = 224;
-  const rows = [
-    ["PART NO.", partCode(s)],
-    ["DESC.", "MANIFOLD SET, SUPPLY + RETURN"],
-    ["QTY", `${s.qty} SET${s.qty > 1 ? "S" : ""}`],
-    ["STATUS", "PRELIMINARY · FOR QUOTE"],
-  ];
-  o += `<rect x="${tx}" y="${ty}" width="${tw}" height="114" fill="none" stroke="${c.ink}" stroke-width="1"/>`;
-  o += txt(tx + 8, ty + 17, "RIVIT", c.ink, 13, "start", ' font-weight="600" letter-spacing="3"');
-  o += txt(tx + tw - 8, ty + 17, "SCALE NTS · REV A", c.muted, 8.5, "end");
-  rows.forEach(([k, v], i) => {
-    const y = ty + 26 + i * 22;
-    o += ln(tx, y, tx + tw, y, c.ink, 0.6);
-    o += txt(tx + 6, y + 9, k, c.muted, 7);
-    o += txt(tx + 6, y + 19, esc(v), c.ink, k === "PART NO." ? 8.6 : 9);
+  const rh = 15;
+  p.rect(bomX, bomY, 430, rh * bom.length, 1.2);
+  bom.forEach((r, i) => {
+    const y = bomY + rh * i;
+    if (i) p.line(bomX, y, bomX + 430, y, 0.6);
+    r.forEach((t, k) => p.text(bomX + cols[k] + 5, y + 11, t, 9.5, "start", i === bom.length - 1 ? ' font-weight="600"' : ""));
   });
-  return o;
+  for (const cx of cols.slice(1)) p.line(bomX + cx, bomY, bomX + cx, bomY + rh * bom.length, 0.6);
+
+  // ---------- NOTES ----------
+  const notes = [
+    "NOTES:",
+    `1. MATERIAL: ${s.material} STAINLESS. MTRs / EN 10204 3.1 ON REQUEST.`,
+    "2. WELDS PER RIVIT WPS. PENETRATIONS DEBURRED BEFORE WELDING.",
+    "3. PASSIVATE PER ASTM A967 AFTER WELDING. FLUSH, CAP AND SEAL.",
+    "4. SEAL SURFACES Ra 1.6 µm MAX.",
+    `5. TEST: ${TEST_LABEL[s.test].toUpperCase()}. HYDRO 1.5X DESIGN PRESSURE.`,
+    "6. QTY 2 PER SET: SUPPLY AS SHOWN, RETURN MIRROR IMAGE.",
+    s.whips === "yes" ? "7. HOSE WHIPS ON SEPARATE DRAWING." : "7. DIMS IN MM [IN]. * = TO BE CONFIRMED.",
+    ...(s.whips === "yes" ? ["8. DIMS IN MM [IN]. * = TO BE CONFIRMED."] : []),
+  ];
+  notes.forEach((n, i) => p.text(48, 470 + i * 16, n, 10.5, "start", i === 0 ? ' font-weight="600"' : ""));
+
+  // ---------- REVISION BLOCK ----------
+  const rvX = 760;
+  p.rect(rvX, 28, SHEET_W - 28 - rvX, 40, 1);
+  p.line(rvX, 42, SHEET_W - 28, 42, 0.6);
+  for (const cx of [36, 230]) p.line(rvX + cx, 28, rvX + cx, 68, 0.6);
+  p.text(rvX + 18, 39, "REV", 9, "middle", ' font-weight="600"');
+  p.text(rvX + 40, 39, "DESCRIPTION", 9, "start", ' font-weight="600"');
+  p.text(rvX + 236, 39, "DATE", 9, "start", ' font-weight="600"');
+  p.text(rvX + 18, 59, "A", 10, "middle");
+  p.text(rvX + 40, 59, "PRELIMINARY, FOR QUOTE", 10);
+  p.text(rvX + 236, 59, "—", 10);
+
+  // ---------- TITLE BLOCK ----------
+  const tx = 640;
+  const tyb = 560;
+  const tw = SHEET_W - 28 - tx;
+  const th = SHEET_H - 28 - tyb;
+  p.rect(tx, tyb, tw, th, 1.6);
+  p.line(tx, tyb + 36, tx + tw, tyb + 36, 0.8);
+  p.line(tx, tyb + 72, tx + tw, tyb + 72, 0.8);
+  p.line(tx, tyb + 100, tx + tw, tyb + 100, 0.8);
+  p.line(tx + 150, tyb, tx + 150, tyb + 36, 0.8);
+  p.text(tx + 12, tyb + 26, "RIVIT", 22, "start", ' font-weight="700" letter-spacing=".18em"');
+  p.text(tx + 160, tyb + 15, "NEW BRAUNFELS, TEXAS", 9);
+  p.text(tx + 160, tyb + 29, "UNLESS NOTED: DIMS MM [IN]", 9);
+  p.text(tx + 8, tyb + 48, "TITLE", 8);
+  p.text(tx + 8, tyb + 65, `HEADER, COOLANT MANIFOLD, ${s.height}, ${s.ports} PORT`, 13, "start", ' font-weight="600"');
+  const cells: Array<[string, string, number]> = [
+    ["DWG NO.", partCode(s), 0],
+    ["REV", "A", 300],
+    ["SCALE", "NTS", 350],
+  ];
+  for (const [k, v, cx] of cells) {
+    if (cx) p.line(tx + cx, tyb + 72, tx + cx, tyb + 100, 0.8);
+    p.text(tx + cx + 8, tyb + 82, k, 8);
+    p.text(tx + cx + 8, tyb + 96, v, cx ? 11 : 10.5, "start", ' font-weight="600"');
+  }
+  const meta: Array<[string, string, number]> = [
+    ["DRAWN", "CONFIGURATOR", 0],
+    ["CHECKED", "—", 110],
+    ["SET QTY", String(s.qty), 200],
+    ["SHEET", "1 OF 1", 300],
+  ];
+  for (const [k, v, cx] of meta) {
+    if (cx) p.line(tx + cx, tyb + 100, tx + cx, tyb + th, 0.8);
+    p.text(tx + cx + 8, tyb + 110, k, 8);
+    p.text(tx + cx + 8, tyb + 120, v, 10);
+  }
+  // third-angle projection symbol
+  const px = 560;
+  const py = 650;
+  p.o += `<g stroke="${c.ink}" stroke-width="0.9" fill="none"><path d="M${px} ${py - 8}L${px + 22} ${py - 13}L${px + 22} ${py + 13}L${px} ${py + 8}Z"/><circle cx="${px + 44}" cy="${py}" r="13"/><circle cx="${px + 44}" cy="${py}" r="6"/></g>`;
+  p.text(px + 22, py + 30, "THIRD ANGLE", 8, "middle");
+
+  return p.o;
 }
 
 /* ---------- quote packet ---------- */
@@ -330,21 +543,19 @@ export function packetText(s: ConfigState, r: Requester = {}): string {
 }
 
 
-/** Standalone printable SVG sheet: the drawing on top, packet text below. */
+/** Standalone printable SVG: the drawing sheet, with the packet text below it. */
 export function drawingSheet(s: ConfigState, r: Requester = {}): string {
   const inner = drawingSvg(s, PRINT_COLORS);
   const lines = packetText(s, r).split("\n");
   const text = lines
     .map(
       (l, i) =>
-        `<text x="60" y="${712 + i * 21}" font-family="monospace" font-size="14.5" fill="#111" xml:space="preserve">${esc(l)}</text>`,
+        `<text x="60" y="${SHEET_H + 50 + i * 21}" font-family="monospace" font-size="14.5" fill="#111" xml:space="preserve">${esc(l)}</text>`,
     )
     .join("");
-  const height = 752 + lines.length * 21;
+  const height = SHEET_H + 80 + lines.length * 21;
   return (
-    `<svg xmlns="http://www.w3.org/2000/svg" width="920" height="${height}" viewBox="0 0 920 ${height}">` +
-    `<rect width="920" height="${height}" fill="#ffffff"/>` +
-    `<g transform="translate(40,30) scale(1.5)">${inner}</g>` +
-    `<line x1="60" y1="682" x2="860" y2="682" stroke="#111" stroke-width="1"/>${text}</svg>`
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${SHEET_W}" height="${height}" viewBox="0 0 ${SHEET_W} ${height}">` +
+    `<rect width="${SHEET_W}" height="${height}" fill="#ffffff"/>${inner}${text}</svg>`
   );
 }

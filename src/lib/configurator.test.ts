@@ -53,15 +53,20 @@ describe("leadWindow", () => {
 });
 
 describe("drawing + packet", () => {
-  it("caps drawn ports at 24 and notes the total", () => {
+  it("draws a fabrication sheet with break, section and title block", () => {
     const svg = drawingSvg(s({ ports: 48 }));
-    // 2 header rects + 48 QDC rects (24 per header) + 2 feed stubs + frame + title block
-    expect(svg.match(/<rect/g)).toHaveLength(2 + 48 + 2 + 2);
-    expect(svg).toContain("48X PORTS PER HEADER");
-    expect(svg).toContain("24 OF 48 SHOWN");
+    expect(svg).toContain("SECTION A-A");
+    expect(svg).toContain("47X 33.3 [1.31] EQ SP*"); // 48 ports do not fit a 42U header at 1U
+    expect(drawingSvg(DEFAULT_STATE)).toContain("35X 44.45 [1.75] = 1U");
+    expect(svg).toContain("NOT SHOWN AT BREAK");
+    expect(svg).toContain("RVT-42U-48P-304L-UQD-BOT-HYDHE");
+    expect(svg).toContain("□38.1 [1.50]");
   });
-  it("has no colour coding in the line work", () => {
-    expect(drawingSvg(DEFAULT_STATE)).not.toMatch(/accent|ret\)|#c4554b|dasharray/);
+  it("is monochrome with no dashed or dotted lines", () => {
+    expect(drawingSvg(DEFAULT_STATE)).not.toMatch(/accent|var\(--|#c4554b|dasharray/);
+  });
+  it("notes hose whips go on a separate drawing", () => {
+    expect(drawingSvg(s({ whips: "yes" }))).toContain("HOSE WHIPS ON SEPARATE DRAWING");
   });
   it("packet includes requester and escapes in the sheet", () => {
     const r = { name: "A", company: "B & <C>", notes: "line1\nline2" };
