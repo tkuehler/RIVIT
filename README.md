@@ -31,8 +31,9 @@ Static output: `dist/` deploys to any static host. On Railway, `railway.json` ru
 - Images are real files instead of 1.5 MB of inlined base64.
 - The configurator's default state, drawing and spec lines are rendered at build time, so the section is complete before JavaScript loads.
 - Fixed: on **Top feed** the SUPPLY/RETURN and CDU IN/OUT labels overlapped the feed lines.
+- v0.8 (Dec 28): `/rotors` page. A concept actuator explodes and rebuilds with the scroll, with callout dots on each part RIVIT can press. Rotors join the nav; `/roadmap` is gone and redirects to `/rotors`. See "Rotors page" below.
 - v0.7: site focuses on manifolds. Home hero is an interactive 3D manifold set (three.js, `src/lib/three/`, from the CAD configurator branch) with a callout list, leader line, hover popups and click-to-zoom; static render `public/images/manifold-hero.jpg` shows until WebGL loads. Cold plates and rotors moved to `/roadmap` (old URLs redirect). `/manifolds` opens with How it works, then a clean configurator; drawing and estimate open on screen after the visitor enters an email.
-- v0.7c (Dec 28): /cold-plates is a real page again (nav + footer): high-run powder metal with in-house secondary machining, waste/machining-time/alloy-blend benefits, three photos Travis supplied (machining crop keeps the vise maker's logo out of frame). /rotors still redirects to /roadmap.
+- v0.7c (Dec 28): /cold-plates is a real page again (nav + footer): high-run powder metal with in-house secondary machining, waste/machining-time/alloy-blend benefits, three photos Travis supplied (machining crop keeps the vise maker's logo out of frame).
 - v0.7b: configured spec sheet after the email step (`src/lib/specsheet.ts`: calculated weldment weight and internal volume, materials table, wetted materials, ratings; `*` = TBC). Draft `/warranty` page (no lock-in positioning; every proposed term wrapped in `.tbc` and a draft banner; needs Travis's OK and legal review before launch).
 - v0.6: top bleed-valve and shutoff-valve options; whole-set port layout on the drawing; 0.120 in wall.
 - v0.5: configurator drawing is now a full fabrication sheet (B-size border, front view with break, section A-A, weld symbols, balloons, parts list, notes, rev + title block). 1U pitch; values marked * are TBC.
@@ -51,6 +52,20 @@ Static output: `dist/` deploys to any static host. On Railway, `railway.json` ru
 2. ~~Accent color~~ — decided: blue-gray accent, red only for return lines.
 3. **Estimate numbers:** base cost, fab rate per port, non-Parker QDC costs, hose whips, test costs ($420 / $780 / $1,150), 316L premium, quantity breaks and the 3–5 / 4–6 week windows aren't traced to research. They stay labelled as a prototype estimate until real numbers arrive.
 4. **Hosting + domain.**
+
+## Rotors page
+
+| Path | What |
+|---|---|
+| `src/scripts/rotor-steps.ts` | Copy, dots and camera shot for every scroll step |
+| `src/scripts/rotors3d.ts` | Reads the scroll position and moves the model |
+| `src/lib/three/actuator.ts` | The model: original design, real involute teeth (18/27/72), proportions only |
+| `scripts/stills/` | Re-renders the still images and the process drawing: `node scripts/stills/render.mjs` (needs Playwright) |
+
+- The actuator is a concept, not a customer's product. Dark parts are context that RIVIT does not claim to make.
+- Positioning is Travis's (Dec 28): volume production, not prototypes, because every part needs a custom die. He gave no minimum volumes, die prices or lead times, so the page has none.
+- General process claims (near-net shape, high material use, oil-holding porosity, lower tooth toughness than wrought steel) follow [Machine Design](https://machinedesign.com/mechanical-drives/powder-metallurgy-gears-gain-strength-and-viability). Soft magnetic and friction material claims are general powder-metal practice; have an engineer confirm them for RIVIT's own grades.
+- `pm-shop`, `pm-gears` and `pm-press` are from RIVIT's own shop (Travis, Dec 28). The gear and press photos arrived small (about 280 px wide); replace with originals when available.
 
 ## Header wall
 

@@ -540,7 +540,7 @@ export function buildAssembly(model: ManifoldModel, mats: Mats): THREE.Group {
  * softbox, two tall strip boxes (they draw the long specular streaks down a
  * brushed tube), a low fill card and a dim grey cyclorama.
  */
-function studioScene(): THREE.Scene {
+export function studioScene(): THREE.Scene {
   const sc = new THREE.Scene();
   const room = new THREE.Mesh(
     new THREE.SphereGeometry(50, 32, 16),
