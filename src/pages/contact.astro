@@ -15,17 +15,20 @@ import PageHead from "../components/PageHead.astro";
         </select>
         <label for="cName">Name</label><input id="cName" autocomplete="name" />
         <label for="cCompany">Company</label><input id="cCompany" autocomplete="organization" />
-        <label for="cEmail">Email</label><input id="cEmail" type="email" autocomplete="email" />
+        <label for="cEmail">Email</label><input id="cEmail" type="email" required autocomplete="email" />
         <label for="cNotes">What are you building?</label><textarea id="cNotes"></textarea>
-        <div class="config-actions"><button type="button" class="btn btn-solid" id="cCopy">Copy message</button></div>
+        <div class="config-actions">
+          <button type="submit" class="btn btn-solid" id="cSend">Send message</button>
+          <button type="button" class="btn btn-line" id="cCopy">Copy message</button>
+        </div>
         <p class="status" id="cStatus" role="status"></p>
-        <p class="fineprint">Nothing is sent from this page yet. <!-- TODO: wire to email/CRM backend. --></p>
       </form>
       <pre class="packet-preview" id="cPreview" aria-label="Message preview"></pre>
     </div>
   </section>
 </Base>
 <script>
+  import { submitLead } from "../scripts/submit-lead";
   const $ = (id: string) => document.getElementById(id) as HTMLInputElement;
   const product = new URLSearchParams(location.search).get("product");
   if (product) $("cProduct").value = product;
@@ -38,6 +41,24 @@ import PageHead from "../components/PageHead.astro";
     ].join("\n").trim();
   const paint = () => ($("cPreview").textContent = text());
   document.getElementById("contactForm")?.addEventListener("input", paint);
+  document.getElementById("contactForm")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const send = document.getElementById("cSend") as HTMLButtonElement;
+    send.disabled = true;
+    $("cStatus").textContent = "Sending…";
+    const saved = await submitLead({
+      source: "contact",
+      email: $("cEmail").value,
+      name: $("cName").value,
+      company: $("cCompany").value,
+      product: (document.getElementById("cProduct") as HTMLSelectElement).selectedOptions[0]?.textContent ?? "",
+      notes: $("cNotes").value,
+    });
+    $("cStatus").textContent = saved
+      ? "Message received. We'll reply by email."
+      : "Your message didn't go through. Check the email address, or try again in a few minutes.";
+    send.disabled = false;
+  });
   $("cCopy").addEventListener("click", async () => {
     try { await navigator.clipboard.writeText(text()); $("cStatus").textContent = "Copied."; }
     catch { $("cStatus").textContent = "Copy blocked by the browser. Select the preview text instead."; }
