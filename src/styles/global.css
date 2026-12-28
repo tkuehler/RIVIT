@@ -416,3 +416,17 @@ section.first-tight{padding-top:clamp(48px,6vw,80px)}
 .terms-grid p{color:var(--ink2);font-size:.94rem}
 .terms-grid p+p{margin-top:10px}
 @media(max-width:920px){.terms-grid{grid-template-columns:minmax(0,1fr)}.terms-grid article:not(:nth-child(3n+1)){padding-left:0;border-left:none}}
+
+/* ---------- cold plates (Dec 28) ---------- */
+.pm-split{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(28px,4vw,56px);align-items:start}
+.pm-steps{list-style:none;margin:0;padding:0;counter-reset:s;border-top:1px solid var(--line2)}
+.pm-steps li{counter-increment:s;display:grid;grid-template-columns:3em minmax(0,1fr);padding:18px 0;border-bottom:1px solid var(--line)}
+.pm-steps li::before{content:"0" counter(s);font-family:var(--mono);font-size:.74rem;color:var(--ink3);grid-row:span 2;padding-top:4px}
+.pm-steps b{font-family:var(--display);text-transform:uppercase;font-size:1.15rem}
+.pm-steps span{color:var(--ink2);font-size:.95rem;margin-top:4px}
+.pm-fig{margin:0}
+.pm-fig img{display:block;width:100%;height:auto;filter:grayscale(.15) contrast(1.05)}
+.pm-fig figcaption{font-family:var(--mono);font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3);padding-top:10px}
+.pm-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2.4vw,28px);margin-top:clamp(28px,4vw,48px);align-items:start}
+.pm-row img{aspect-ratio:4/3;object-fit:cover}
+@media(max-width:860px){.pm-split,.pm-row{grid-template-columns:minmax(0,1fr)}}
