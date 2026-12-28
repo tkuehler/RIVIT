@@ -1,0 +1,12 @@
+---
+// Scroll-driven 3D cartridge valve (Dec 28, 2026, Travis: "similar to the rotor page", with a solenoid).
+// Copy and shots live in src/scripts/valve-steps.ts.
+import { VALVE_STEPS } from "../scripts/valve-steps";
+import ScrollStory from "./ScrollStory.astro";
+---
+<ScrollStory steps={VALVE_STEPS} label="Powder-metal parts in a solenoid cartridge valve" poster="/images/valves/exploded.jpg" href="/contact?product=valves" note="Concept valve, modeled by RIVIT to show where our parts go." />
+
+<script>
+  import { initValves3d } from "../scripts/valves3d";
+  initValves3d();
+</script>

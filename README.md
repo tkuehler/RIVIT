@@ -31,6 +31,7 @@ Static output: `dist/` deploys to any static host. On Railway, `railway.json` ru
 - Images are real files instead of 1.5 MB of inlined base64.
 - The configurator's default state, drawing and spec lines are rendered at build time, so the section is complete before JavaScript loads.
 - Fixed: on **Top feed** the SUPPLY/RETURN and CDU IN/OUT labels overlapped the feed lines.
+- v0.9 (Dec 28): `/valves` page. A concept solenoid cartridge valve cuts open, shifts and comes apart with the scroll. See "Valves page" below.
 - v0.8 (Dec 28): `/rotors` page. A concept actuator explodes and rebuilds with the scroll, with callout dots on each part RIVIT can press. Rotors join the nav; `/roadmap` is gone and redirects to `/rotors`. See "Rotors page" below.
 - v0.7: site focuses on manifolds. Home hero is an interactive 3D manifold set (three.js, `src/lib/three/`, from the CAD configurator branch) with a callout list, leader line, hover popups and click-to-zoom; static render `public/images/manifold-hero.jpg` shows until WebGL loads. Cold plates and rotors moved to `/roadmap` (old URLs redirect). `/manifolds` opens with How it works, then a clean configurator; drawing and estimate open on screen after the visitor enters an email.
 - v0.7c (Dec 28): /cold-plates is a real page again (nav + footer): high-run powder metal with in-house secondary machining, waste/machining-time/alloy-blend benefits, three photos Travis supplied (machining crop keeps the vise maker's logo out of frame).
@@ -58,7 +59,9 @@ Static output: `dist/` deploys to any static host. On Railway, `railway.json` ru
 | Path | What |
 |---|---|
 | `src/scripts/rotor-steps.ts` | Copy, dots and camera shot for every scroll step |
-| `src/scripts/rotors3d.ts` | Reads the scroll position and moves the model |
+| `src/scripts/rotors3d.ts` | Poses the model for each scroll position |
+| `src/scripts/scroll-scene.ts` | Shared with `/valves`: scroll position, camera, dots, callouts |
+| `src/lib/three/parts.ts` | Shared with `/valves`: sintered finish, turned and pressed shapes |
 | `src/lib/three/actuator.ts` | The model: original design, real involute teeth (18/27/72), proportions only |
 | `scripts/stills/` | Re-renders the still images and the process drawing: `node scripts/stills/render.mjs` (needs Playwright) |
 
@@ -66,6 +69,19 @@ Static output: `dist/` deploys to any static host. On Railway, `railway.json` ru
 - Positioning is Travis's (Dec 28): volume production, not prototypes, because every part needs a custom die. He gave no minimum volumes, die prices or lead times, so the page has none.
 - General process claims (near-net shape, high material use, oil-holding porosity, lower tooth toughness than wrought steel) follow [Machine Design](https://machinedesign.com/mechanical-drives/powder-metallurgy-gears-gain-strength-and-viability). Soft magnetic and friction material claims are general powder-metal practice; have an engineer confirm them for RIVIT's own grades.
 - `pm-shop` (behind "Who we are") and `pm-gears` are from RIVIT's own shop (Travis, Dec 28). The gear photo arrived small (268 px wide); replace with the original when available.
+
+## Valves page
+
+| Path | What |
+|---|---|
+| `src/scripts/valve-steps.ts` | Copy, dots and camera shot for every scroll step |
+| `src/scripts/valves3d.ts` | Poses the model for each scroll position |
+| `src/lib/three/valve.ts` | The model: original design, proportions only. Port, land and stroke positions agree, so the three-way spool really opens and closes its ports |
+
+- The valve is a concept, not any maker's product, and the page names no valve brand.
+- **Travis to confirm the parts list.** Shown as pressed: armature, pole piece, flux washers, spring seat, coil nut. Shown as not pressed: spool and cartridge body (long, cross-grooved or cross-drilled, close fit, pressure), coil, springs, seals. This is a general press-and-sinter judgment, not RIVIT's own capability list.
+- Soft magnetic grades: [ASCO Sintering](https://ascosintering.com/soft-magnetics/) lists pure iron for DC parts such as pole pieces, and iron-phosphorus for AC and DC. A pressed hydraulic valve spring seat is an existing industry [case study](https://pickpm.com/CaseStudies/IndustrialMotorsControlsHydraulics.aspx). The other part choices are engineering judgment; have an engineer confirm them.
+- Re-render the stills: `node scripts/stills/render.mjs valves`.
 
 ## Header wall
 

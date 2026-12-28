@@ -2,38 +2,9 @@
 // Scroll-driven 3D actuator (Dec 28, 2026, Travis): explodes and rebuilds as you scroll, black background
 // and callout dots like the home page manifold. Copy and shots live in src/scripts/rotor-steps.ts.
 import { STEPS } from "../scripts/rotor-steps";
+import ScrollStory from "./ScrollStory.astro";
 ---
-<section class="rx" id="rx" aria-label="Powder-metal parts in a robot actuator">
-  <div class="rx-stage" id="rxStage">
-    <div class="h3-dots" id="rxDots"></div>
-    <svg class="h3-leaders" aria-hidden="true"><line id="rxLeader" /></svg>
-    <div class="h3-pop rx-pop" id="rxPop" hidden></div>
-  </div>
-  <div class="rx-steps">
-    {STEPS.map((s, n) => (
-      <div class:list={["rx-step", s.walk && "rx-walk"]} id={s.id}>
-        <div class="wrap rx-hold">
-          <div class="rx-copy">
-            <p class="kicker">{s.kicker}</p>
-            {n === 0 ? <h1 set:html={s.title} /> : <h2>{s.title}</h2>}
-            <p class="sub">{s.body}</p>
-            {n === STEPS.length - 1 && (
-              <div class="hero-ctas"><a class="btn btn-solid" href="/contact?product=rotors">Start the conversation</a></div>
-            )}
-            {s.spots.length > 0 && (
-              <ol class="h3-rail">
-                {s.spots.map((p, i) => (
-                  <li><button type="button" data-i={i} aria-pressed="false"><span class="no">{String(i + 1).padStart(2, "0")}</span><span class="nm">{p.name}</span></button><div class="rx-more"><div><b>{p.feature}</b><p>{p.benefit}</p></div></div></li>
-                ))}
-              </ol>
-            )}
-            {n === 0 && <p class="rx-note">Concept actuator, modeled by RIVIT to show where our parts go.</p>}
-          </div>
-        </div>
-      </div>
-    ))}
-  </div>
-</section>
+<ScrollStory steps={STEPS} label="Powder-metal parts in a robot actuator" poster="/images/rotors/exploded.jpg" href="/contact?product=rotors" note="Concept actuator, modeled by RIVIT to show where our parts go." />
 
 <script>
   import { initRotors3d } from "../scripts/rotors3d";

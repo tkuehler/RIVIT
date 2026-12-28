@@ -4,37 +4,9 @@
  * No tolerances, prices, lead times, volumes or customer names until Travis supplies them.
  */
 import type { PartKey } from "../lib/three/actuator";
+import type { Step } from "./scroll-scene";
 
-export interface Spot {
-  name: string;
-  feature: string;
-  benefit: string;
-  /** Part the dot rides on, and where (mm, in that part's assembled frame). */
-  part: PartKey;
-  at: [number, number, number];
-  /** Spots on a planet gear ride with that gear. */
-  child?: string;
-  /** On the overview, the dot scrolls to this step. */
-  to?: string;
-}
-export interface Step {
-  id: string;
-  kicker: string;
-  title: string;
-  body: string;
-  spots: Spot[];
-  /** Scroll through the spots one at a time. */
-  walk?: boolean;
-  /** Parts that stay lit; the rest fade out. Empty = whole unit. */
-  focus: PartKey[];
-  /** 0 = assembled, 1 = fully exploded. */
-  spread: number;
-  /** Camera direction, and the height of the view in mm. */
-  dir: [number, number, number];
-  view: number;
-}
-
-export const STEPS: Step[] = [
+export const STEPS: Step<PartKey>[] = [
   {
     id: "unit",
     kicker: "Powder metal · Micro motors · Mini actuators",
