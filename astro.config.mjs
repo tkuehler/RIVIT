@@ -4,8 +4,8 @@ import { defineConfig } from "astro/config";
 export default defineConfig({
   // TODO: set to the real domain once chosen (used for canonical URLs / sitemap).
   // site: "https://example.com",
-  // Rotors live on the roadmap page (v0.7); cold plates got their own page back (Dec 28).
+  // Cold plates and rotors both have their own pages (Dec 28), so the roadmap page is gone.
   redirects: {
-    "/rotors": "/roadmap#rotors",
+    "/roadmap": "/rotors",
   },
 });

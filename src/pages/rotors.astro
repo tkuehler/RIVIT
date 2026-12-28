@@ -1,0 +1,124 @@
+---
+// Rotors and actuator parts (Dec 28, 2026, Travis): sells powder metal to micro motor and mini actuator builders in robotics.
+// Part families are Travis's list (gears, rings, rotors, brakes). Capacity and in-house machining are his claims, as on /cold-plates.
+// Dec 28, Travis: production not prototypes, because every part needs a custom die; open to discussing volumes. He gave no minimums, so none here.
+// Gear, press and shop floor photos are from RIVIT's own shop, OK to publish (Travis, Dec 28).
+// Process benefits are general press-and-sinter facts (sources in README). No specs, prices, lead times or customers.
+import Base from "../layouts/Base.astro";
+import ActuatorScroll from "../components/ActuatorScroll.astro";
+import FactRows from "../components/FactRows.astro";
+import CtaBand from "../components/CtaBand.astro";
+const parts = [
+  { img: "rotor", name: "Rotors", note: "Back iron, magnet pockets, hub and drive lugs in one piece.", alt: "Pressed motor rotor with sixteen magnet pockets" },
+  { img: "gears", name: "Gears", note: "Sun, planet and pinion gears, with hubs and web holes formed in.", alt: "Three planet gears around a sun gear" },
+  { img: "ring", name: "Rings", note: "Internal ring gears, spacers and slotted rings.", alt: "Internal ring gear with a bolt pattern" },
+  { img: "brake", name: "Brakes", note: "Friction discs and armature plates for holding brakes.", alt: "Grooved brake friction disc and lugged armature plate" },
+];
+const why: Array<[string, string]> = [
+  ["Complex shape, one stroke", "Teeth, pockets, slots and lugs live in the tool. Adding one does not add a machining step to every part."],
+  ["Same part, every time", "One die makes the whole run, so part one and the last part come from the same shape."],
+  ["Magnetic by choice", "Soft magnetic irons for flux paths. Structural steels for teeth. Pick the powder for the job."],
+  ["Less scrap", "Powder is pressed close to final shape. Material goes into the part, not the chip bin."],
+];
+const flow: Array<[string, string]> = [
+  ["Powder", "Metal powders are blended for the job: strength, magnetism or friction."],
+  ["Press", "Powder fills your custom die. Punches close and the part takes its shape in one stroke."],
+  ["Sinter", "A furnace bonds the powder into solid metal, below its melting point."],
+  ["Finish", "Bores, faces and bearing seats are machined on our own CNC machines."],
+  ["Inspect", "Critical dimensions are checked in process, not only at the end."],
+];
+const are = ["A volume manufacturer", "Builders of custom dies for your parts", "Press, sinter and machining in one shop", "Ready to talk through your volumes"];
+const not = ["A prototype shop", "A one-off machine shop", "The right call while your design still changes every week"];
+const compare: Array<[string, string, string]> = [
+  ["Gear teeth", "Hobbed or shaped, one gear at a time", "Formed in the press stroke"],
+  ["Magnet pockets", "Milled, one per pole", "Formed in the press stroke"],
+  ["Hub and back iron", "Separate parts, aligned and joined", "One part"],
+  ["Weight reduction", "More cutting, more cycle time", "Designed into the tool"],
+  ["Tight bores and faces", "Machined", "Machined, in house, only where needed"],
+  ["Best for", "Prototypes and changing designs", "Settled designs at production volume"],
+];
+---
+<Base title="Powder-metal rotors, gears and brakes for robot actuators — RIVIT" description="Pressed and sintered rotors, gears, ring gears and brake parts for micro motors and mini actuators in robotics, with in-house secondary machining.">
+  <ActuatorScroll />
+
+  <section id="families">
+    <div class="wrap">
+      <div class="sec-head"><span class="eyebrow">What we make</span><h2>Parts for small motion.</h2></div>
+      <div class="rx-parts">
+        {parts.map((p, i) => (
+          <article>
+            <img src={`/images/rotors/${p.img}.jpg`} alt={p.alt} loading="lazy" width="1200" height="1200" />
+            <span class="no">{String(i + 1).padStart(2, "0")}</span>
+            <h3>{p.name}</h3>
+            <p>{p.note}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section id="process">
+    <div class="wrap">
+      <div class="sec-head"><span class="eyebrow">How powder metal works</span><h2>Powder in. Parts out.</h2></div>
+      <div class="rx-line"><img src="/images/rotors/process.jpg" alt="Line drawing of a powder metal line: powder hopper, press, sintering furnace, CNC finishing and inspection" loading="lazy" width="2400" height="1080" /></div>
+      <ol class="rx-flow">
+        {flow.map(([k, v], i) => <li><span class="no">{String(i + 1).padStart(2, "0")}</span><h3>{k}</h3><p>{v}</p></li>)}
+      </ol>
+    </div>
+  </section>
+
+  <section id="who" class="rx-who">
+    <div class="wrap">
+      <div class="sec-head"><span class="eyebrow">Who we are</span><h2>Volume manufacturer. <span class="out">Not a prototype shop.</span></h2></div>
+      <div class="rx-isnot">
+        <div><h3>We are</h3><ul>{are.map((t) => <li>{t}</li>)}</ul></div>
+        <div class="not"><h3>We are not</h3><ul>{not.map((t) => <li>{t}</li>)}</ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="dies">
+    <div class="wrap pm-split">
+      <div>
+        <div class="sec-head"><span class="eyebrow">Why volume?</span><h2>Dies.</h2></div>
+        <div class="rx-say">
+          <p>Every part starts with a custom die, built for that part and nothing else.</p>
+          <p>The die is the upfront work. Once it is running, each press stroke makes another part. A long run spreads the die across every piece. A handful of prototypes never does.</p>
+          <p>Not sure your volume is there yet? We are willing to work on volumes. Tell us what you are building and where it is headed.</p>
+          <a class="btn btn-solid" href="/contact?product=rotors">Start the conversation</a>
+        </div>
+      </div>
+      <figure class="pm-fig">
+        <img class="rx-render" src="/images/rotors/press.jpg" alt="Cutaway of a press die with a finished gear lifting out between the punches" loading="lazy" width="1200" height="1400" />
+        <figcaption>Illustration: die cut away, gear ejecting</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="floor">
+    <div class="wrap">
+      <div class="sec-head"><span class="eyebrow">Up close</span><h2>From our floor.</h2></div>
+      <div class="rx-floor">
+        <figure class="pm-fig wide"><img src="/images/rotors/pm-parts.jpg" alt="Powder-metal parts: slotted ring, serrated disc, pinion, lever and a square plate" loading="lazy" width="1380" height="1185" /><figcaption>Powder-metal parts</figcaption></figure>
+        <figure class="pm-fig"><img src="/images/rotors/pm-gears.jpg" alt="Rows of small two-stage powder-metal gears" loading="lazy" width="536" height="720" /><figcaption>Two-stage gears, one piece</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="sec-head"><span class="eyebrow">For motor and actuator builders</span><h2>Stop machining every joint.</h2><p class="lede">A robot has a lot of joints, and each one repeats the same small parts. That is the work powder metal was made for.</p></div>
+      <FactRows rows={why} />
+      <div class="table-card rx-compare">
+        <table>
+          <thead><tr><th>Feature</th><th>Machined from bar</th><th>Powder metal</th></tr></thead>
+          <tbody>
+            {compare.map(([k, a, b]) => <tr><td data-k="Feature">{k}</td><td data-k="Machined from bar">{a}</td><td data-k="Powder metal">{b}</td></tr>)}
+          </tbody>
+        </table>
+      </div>
+      <p class="fineprint">Sintered teeth are not as tough as wrought steel. If a part should stay machined, we will say so.</p>
+    </div>
+  </section>
+  <CtaBand title="Building an actuator?" href="/contact?product=rotors" label="Start the conversation" />
+</Base>
