@@ -507,3 +507,10 @@ section.first-tight{padding-top:clamp(48px,6vw,80px)}
   .rx-pop{left:16px;right:16px;top:76px;width:auto}
 }
 @media(max-width:900px) and (max-height:700px){.rx-copy .sub{display:none}}
+
+/* ---------- Dec 28: plain page head, footer testing button ---------- */
+.page-head.plain{background:#0a0a0a;min-height:auto;padding-top:clamp(140px,16vw,200px)}
+.footer-stamps{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-bottom:40px}
+.footer-stamps .stamp{margin-bottom:0}
+.footer-btn{font-family:var(--mono);font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink2);text-decoration:none;border:1px solid var(--line2);padding:7px 11px}
+.footer-btn:hover{color:var(--ink);border-color:var(--ink)}

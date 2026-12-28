@@ -1,8 +1,8 @@
 ---
-interface Props { kicker: string; title: string; sub?: string; status?: string; image?: string }
+interface Props { kicker: string; title: string; sub?: string; status?: string; image?: string | false }
 const { kicker, title, sub, status, image = "/images/manifesto.jpg" } = Astro.props;
 ---
-<section class="page-head" style={`--img:url("${image}")`}>
+<section class={image ? "page-head" : "page-head plain"} style={image ? `--img:url("${image}")` : undefined}>
   <div class="wrap">
     <p class="kicker">{kicker}</p>
     <h1 set:html={title} />
