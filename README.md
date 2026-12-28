@@ -65,7 +65,7 @@ Static output: `dist/` deploys to any static host. On Railway, `railway.json` ru
 - The actuator is a concept, not a customer's product. Dark parts are context that RIVIT does not claim to make.
 - Positioning is Travis's (Dec 28): volume production, not prototypes, because every part needs a custom die. He gave no minimum volumes, die prices or lead times, so the page has none.
 - General process claims (near-net shape, high material use, oil-holding porosity, lower tooth toughness than wrought steel) follow [Machine Design](https://machinedesign.com/mechanical-drives/powder-metallurgy-gears-gain-strength-and-viability). Soft magnetic and friction material claims are general powder-metal practice; have an engineer confirm them for RIVIT's own grades.
-- `pm-shop`, `pm-gears` and `pm-press` are from RIVIT's own shop (Travis, Dec 28). The gear and press photos arrived small (about 280 px wide); replace with originals when available.
+- `pm-shop` (behind "Who we are") and `pm-gears` are from RIVIT's own shop (Travis, Dec 28). The gear photo arrived small (268 px wide); replace with the original when available.
 
 ## Header wall
 

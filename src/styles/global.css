@@ -470,27 +470,27 @@ section.first-tight{padding-top:clamp(48px,6vw,80px)}
 .rx-flow .no{font-family:var(--mono);font-size:.74rem;color:var(--ink3)}
 .rx-flow h3{margin:12px 0 8px;font-size:1.35rem}
 .rx-flow p{color:var(--ink2);font-size:.95rem}
-.rx-who{background:linear-gradient(180deg,rgba(10,10,10,.95),rgba(10,10,10,.68) 40%,rgba(10,10,10,.95)),url("/images/rotors/pm-shop.jpg") center/cover no-repeat}
+.rx-who{padding:clamp(100px,13vw,190px) 0;background:linear-gradient(180deg,#0a0a0a 0%,rgba(10,10,10,.5) 22%,rgba(10,10,10,.62) 60%,#0a0a0a 100%),url("/images/rotors/pm-shop.jpg") center/cover no-repeat}
 .rx-who .out{color:transparent;-webkit-text-stroke:1.5px var(--ink)}
 .rx-isnot{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,5vw,72px)}
 .rx-isnot h3{font-size:1.5rem;padding-bottom:16px}
 .rx-isnot ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--line2)}
 .rx-isnot li{padding:16px 0 16px 30px;border-bottom:1px solid var(--line2);position:relative;font-size:1.1rem}
 .rx-isnot li::before{content:"";position:absolute;left:0;top:1.5em;width:10px;height:10px;background:var(--ink)}
-.rx-isnot .not h3,.rx-isnot .not li{color:var(--ink2)}
+.rx-isnot .not li{color:#dcd9d1}
+.rx-who .eyebrow{color:var(--ink2)}
 .rx-isnot .not li::before{height:1px;width:14px;top:1.85em;background:var(--ink2)}
 .rx-say{display:grid;gap:18px;justify-items:start;color:var(--ink2);font-size:1.1rem;max-width:52ch}
 .rx-say .btn{margin-top:10px}
-/* Column widths follow each photo's shape, so all three come out the same height uncropped. */
-.rx-floor{display:grid;grid-template-columns:1.165fr .744fr .979fr;gap:clamp(14px,1.8vw,24px);align-items:start}
+/* Column widths follow each photo's shape, so both come out the same height uncropped. */
+.rx-floor{display:grid;grid-template-columns:1.165fr .744fr;gap:clamp(14px,1.8vw,24px);align-items:start}
 .rx-floor img{filter:none}
 .rx-compare{margin-top:clamp(40px,5vw,64px)}
 @media(max-width:900px){
   .rx-line img{width:1000px;max-width:none}
   .rx-flow,.rx-isnot{grid-template-columns:minmax(0,1fr)}
   .rx-flow li,.rx-flow li+li{padding-left:0;border-left:none;border-bottom:1px solid var(--line)}
-  .rx-floor{grid-template-columns:.744fr .979fr}
-  .rx-floor .wide{grid-column:1/-1}
+  .rx-floor{grid-template-columns:minmax(0,1fr)}
 }
 .pm-fig img.rx-render{filter:none}
 @media(max-width:1000px){.rx-parts{grid-template-columns:repeat(2,minmax(0,1fr))}}
