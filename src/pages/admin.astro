@@ -1,0 +1,135 @@
+---
+import "../styles/global.css";
+import { SESSION_COOKIE, adminPassword, sessionValid } from "../server/auth";
+import { COLUMNS } from "../server/csv";
+import { leadStore, storageLocation, type Lead } from "../server/leads";
+
+export const prerender = false;
+
+const password = adminPassword();
+const signedIn = sessionValid(Astro.cookies.get(SESSION_COOKIE)?.value, password);
+// Leads are only read for a signed-in request, so nothing leaks into the sign-in page.
+const leads: Lead[] = signedIn ? leadStore().all() : [];
+const { permanent } = storageLocation();
+
+Astro.response.headers.set("Cache-Control", "no-store");
+Astro.response.headers.set("X-Robots-Tag", "noindex, nofollow");
+Astro.response.headers.set("X-Frame-Options", "DENY");
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>Leads — RIVIT admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Barlow:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <main class="admin">
+      <header class="admin-bar">
+        <a class="wordmark" href="/">RIVIT</a>
+        {signedIn && <button type="button" class="btn btn-line" id="signOut">Sign out</button>}
+      </header>
+
+      {!signedIn && !password && (
+        <div class="admin-signin">
+          <h1>Leads</h1>
+          <p class="lede">Sign-in isn't set up yet. Add an <code>ADMIN_PASSWORD</code> variable of at least 12 characters to the Railway service, then reload this page.</p>
+        </div>
+      )}
+
+      {!signedIn && password && (
+        <form class="form-card admin-signin" id="signIn">
+          <h1>Leads</h1>
+          <label for="password">Password</label>
+          <input id="password" type="password" autocomplete="current-password" required />
+          <button type="submit" class="btn btn-solid">Sign in</button>
+          <p class="status" id="signInStatus" role="status"></p>
+        </form>
+      )}
+
+      {signedIn && (
+        <>
+          <div class="admin-head">
+            <h1>Leads</h1>
+            <p class="admin-count">{leads.length} {leads.length === 1 ? "lead" : "leads"}</p>
+            <a class="btn btn-solid" href="/api/admin/leads.csv" download>Download spreadsheet</a>
+          </div>
+          {!permanent && (
+            <p class="admin-warning" role="alert">These leads will be erased on the next deploy. Attach a volume to the Railway service to keep them.</p>
+          )}
+          {leads.length === 0 ? (
+            <p class="lede">No leads yet. They appear here when someone uses the configurator or the contact form.</p>
+          ) : (
+            <div class="admin-sheet" tabindex="0" role="region" aria-label="Leads table">
+              <table>
+                <thead><tr>{COLUMNS.map((c) => <th scope="col">{c.label}</th>)}</tr></thead>
+                <tbody>
+                  {leads.map((l) => (
+                    <tr>{COLUMNS.map((c) => <td>{c.label === "Email" ? <a href={`mailto:${encodeURIComponent(l.email)}`}>{l.email}</a> : c.value(l)}</td>)}</tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </>
+      )}
+    </main>
+  </body>
+</html>
+<script>
+  const post = (url: string, body: unknown = {}) =>
+    fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+
+  document.getElementById("signIn")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const status = document.getElementById("signInStatus")!;
+    const password = (document.getElementById("password") as HTMLInputElement).value;
+    status.textContent = "";
+    try {
+      const r = await post("/api/admin/login", { password });
+      if (r.ok) location.reload();
+      else status.textContent = (await r.json()).error;
+    } catch {
+      status.textContent = "Couldn't reach the server. Try again.";
+    }
+  });
+  document.getElementById("signOut")?.addEventListener("click", async () => {
+    await post("/api/admin/logout");
+    location.reload();
+  });
+</script>
+<style>
+  .admin{padding:0 clamp(16px,3.2vw,40px) 60px}
+  .admin-bar{display:flex;align-items:center;justify-content:space-between;min-height:72px;border-bottom:1px solid var(--line);margin-bottom:clamp(28px,4vw,48px)}
+  .admin-bar .btn{min-height:44px;padding:10px 16px}
+  h1{font-size:clamp(2.2rem,4vw,3.4rem)}
+  .admin-signin{max-width:440px;margin:clamp(40px,12vh,140px) auto 0}
+  .admin-signin h1{margin-bottom:28px}
+  .admin-signin .btn{width:100%;margin-top:24px}
+  .admin-head{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px;margin-bottom:24px}
+  .admin-head .btn{margin-left:auto}
+  .admin-count{color:var(--ink2)}
+  .admin-warning{border:1px solid var(--ink);padding:14px 18px;margin-bottom:24px}
+  .admin-sheet{overflow:auto;max-height:75vh;border:1px solid var(--line2)}
+  table{border-collapse:separate;border-spacing:0;width:100%;font-size:.9rem;line-height:1.4}
+  th,td{text-align:left;vertical-align:top;padding:10px 14px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);min-width:120px;overflow-wrap:anywhere;white-space:pre-wrap}
+  th{position:sticky;top:0;background:#1a1a1a;font-weight:600;white-space:nowrap;border-bottom-color:var(--line2)}
+  th:first-child,td:first-child{white-space:nowrap}
+  td:nth-child(2){min-width:220px}
+  td:nth-child(6){min-width:210px}
+  td:nth-child(7),td:nth-child(8){min-width:300px}
+  tr:hover td{background:var(--panel)}
+  /* global.css stacks tables on small screens; a spreadsheet should scroll sideways instead. */
+  .admin-sheet table{display:table}
+  .admin-sheet thead{display:table-header-group;position:static}
+  .admin-sheet tbody{display:table-row-group}
+  .admin-sheet tr{display:table-row}
+  .admin-sheet th,.admin-sheet td{display:table-cell;padding:10px 14px;border-bottom:1px solid var(--line)}
+  @media(max-width:560px){.admin-head .btn{margin-left:0;width:100%}}
+</style>

@@ -18,6 +18,7 @@ import {
   type Requester,
 } from "../lib/configurator";
 import { specSheet } from "../lib/specsheet";
+import { submitLead } from "./submit-lead";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T | null;
 
@@ -27,21 +28,6 @@ function escHtml(t: string): string {
 
 const LEAD_KEY = "rivit.lead";
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-
-/**
- * Sends the lead to PUBLIC_LEAD_ENDPOINT when one is configured at build time.
- * TODO(backend): no endpoint exists yet, so today the email stays in this browser.
- */
-async function submitLead(payload: Record<string, unknown>): Promise<boolean> {
-  const url = import.meta.env.PUBLIC_LEAD_ENDPOINT as string | undefined;
-  if (!url) return false;
-  try {
-    const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
-    return r.ok;
-  } catch {
-    return false;
-  }
-}
 
 export function initConfigurator(): void {
   const state: ConfigState = { ...DEFAULT_STATE };
@@ -53,6 +39,21 @@ export function initConfigurator(): void {
     email: $<HTMLInputElement>("qEmail")?.value,
     notes: $<HTMLTextAreaElement>("qNotes")?.value,
   });
+
+  /** Saves who is asking and the exact configuration on screen. */
+  function saveLead(): Promise<boolean> {
+    const r = requester();
+    return submitLead({
+      source: "configurator",
+      email: (r.email ?? "").trim(),
+      name: r.name,
+      company: r.company,
+      product: "Rack manifolds",
+      partNo: partCode(state),
+      spec: copySpecText(state),
+      notes: r.notes,
+    });
+  }
 
   function setText(id: string, text: string) {
     const el = $(id);
@@ -165,7 +166,7 @@ export function initConfigurator(): void {
   });
   ["qName", "qCompany", "qEmail", "qNotes"].forEach((id) => $(id)?.addEventListener("input", render));
 
-  function downloadPacket(statusId: string) {
+  async function downloadPacket(statusId: string) {
     const blob = new Blob([drawingSheet(state, requester())], { type: "image/svg+xml;charset=utf-8" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
@@ -174,9 +175,13 @@ export function initConfigurator(): void {
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    const code = partCode(state);
+    const saved = await saveLead();
     setText(
       statusId,
-      `Drawing + quote packet downloaded — ${partCode(state)}. Send it to us and we quote from exactly this spec.`,
+      saved
+        ? `Drawing + quote packet downloaded — ${code}. We have this spec and your notes.`
+        : `Drawing + quote packet downloaded — ${code}. We couldn't save your request, so please try again in a few minutes.`,
     );
   }
 
@@ -250,7 +255,9 @@ export function initConfigurator(): void {
     } catch {
       /* private mode: fine, just no memory */
     }
-    void submitLead({ email, name: r.name, company: r.company, partNo: partCode(state), config: state, source: "configurator" });
+    void saveLead().then((saved) => {
+      if (!saved) setText("configStatus", "We couldn't save your details. Download the drawing to try again.");
+    });
     unlock(true);
   });
 

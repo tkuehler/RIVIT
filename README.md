@@ -8,10 +8,11 @@ Production rebuild of the v1 single-file prototype (`reference-site/rivet-site.h
 npm install
 npm run dev       # http://localhost:4321
 npm test          # configurator logic tests (vitest)
-npm run build     # type-check + static build into dist/
+npm run build     # type-check + build into dist/
+npm start         # run the built server
 ```
 
-Static output: `dist/` deploys to any static host. On Railway, `railway.json` runs `npm run build` then `npm start` (serves `dist/` on `$PORT`).
+Pages are prerendered; `/admin` and `/api/*` run on a small Node server (`@astrojs/node`), so the site needs a Node host. On Railway, `railway.json` runs `npm run build` then `npm start` (listens on `$PORT`).
 
 ## Layout
 
@@ -68,11 +69,18 @@ Quick check of a flat side as a long plate with fixed edges, stress ≈ 0.5 · p
 
 ## Lead capture
 
-The configurator's email step is front-end only. The drawing and estimate open on screen right away, and the email is remembered in the visitor's browser so they skip the step next time. It is **not sent anywhere** until a backend exists: set `PUBLIC_LEAD_ENDPOINT` at build time (Railway variable) to a URL that accepts a JSON POST `{ email, name, company, partNo, config, source }`. Nothing on the site promises an emailed copy.
+The configurator's email step, its "Download drawing + quote" button and the contact form all POST to `/api/leads`. Leads go into one SQLite file (`src/server/leads.ts`) and show as a table at **`/admin`**, with a CSV download that opens in Excel or Google Sheets. Sending the same part again in one visit updates that row.
+
+`/admin` isn't linked from the site and needs a password. Set up on the Railway service, once:
+
+1. **Volume:** attach one, mount path `/data`. Without it every deploy erases the leads, and `/admin` shows a warning. Railway sets `RAILWAY_VOLUME_MOUNT_PATH`, which the app reads.
+2. **Variable:** `ADMIN_PASSWORD`, at least 12 characters. Until it is set nobody can sign in. Changing it signs everyone out.
+
+Locally, leads go to `.data/` (or `LEADS_DIR`). Run with `ADMIN_PASSWORD=... npm run dev`. No email is sent when a lead arrives.
 
 ## Not built yet
 
-- Lead/quote backend: store the configurator email + config and email the drawing PDF (see Lead capture).
+- Email: notify RIVIT of a new lead, and email the visitor their drawing PDF.
 - Real pricing engine (QDC price list, fab rates, test costs).
 - Analytics, SEO pass (sitemap, canonical, OG image), legal/terms pages.
 - Cold plate and rotor specs (waiting on Travis's design guide; no invented specs).
