@@ -1,11 +1,16 @@
-<section id="process">
+---
+interface Props { first?: boolean }
+const { first = false } = Astro.props;
+---
+<section id="process" class={first ? "first" : undefined}>
   <div class="wrap">
-    <div class="sec-head"><span class="eyebrow">Process</span><h2>Port map to proven hardware.</h2></div>
+    <div class="sec-head"><span class="eyebrow">Rack manifolds · How it works</span><h2>Port map to proven hardware.</h2></div>
     <div class="steps">
-      <article class="step"><span class="n">01</span><h3>Configure</h3><p>Pre-validated geometry only. Flow behavior known before you order.</p><p class="when">~5 MIN</p></article>
-      <article class="step"><span class="n">02</span><h3>Drawing + quote</h3><p>Dimensioned drawing and quote from the same configuration.</p><p class="when">FAST TURNAROUND</p></article><!-- COPY CHANGE: prototype said "SAME DAY" — no commitment exists yet. -->
-      <article class="step"><span class="n">03</span><h3>Build + test</h3><p>Cut, cleaned, passivated, QDCs installed. Hydro every unit, helium on spec.</p><p class="when">2–4 WKS TARGET</p></article>
+      <article class="step"><span class="n">01</span><h3>Configure</h3><p>Height, ports, material, disconnects, valves, test level. Pre-validated geometry only.</p><p class="when">ON THIS PAGE</p></article>
+      <article class="step"><span class="n">02</span><h3>Drawing + quote</h3><p>Enter your email. The dimensioned drawing and estimate open on screen.</p><p class="when">RIGHT AWAY</p></article>
+      <article class="step"><span class="n">03</span><h3>Build + test</h3><p>Cut, welded, passivated, QDCs installed. Hydro every unit, helium on spec.</p><p class="when">2–4 WKS TARGET</p></article>
       <article class="step"><span class="n">04</span><h3>Ship + dossier</h3><p>Capped, sealed, kitted. Test data travels with the serial number.</p><p class="when">DOSSIER INCLUDED</p></article>
     </div>
+    <a class="btn btn-solid down-cta" href="#configure">Start configuring ↓</a>
   </div>
 </section>

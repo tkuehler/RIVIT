@@ -17,6 +17,7 @@ import {
   type ConfigState,
   type Requester,
 } from "../lib/configurator";
+import { specSheet } from "../lib/specsheet";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T | null;
 
@@ -24,8 +25,27 @@ function escHtml(t: string): string {
   return t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
+const LEAD_KEY = "rivit.lead";
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+/**
+ * Sends the lead to PUBLIC_LEAD_ENDPOINT when one is configured at build time.
+ * TODO(backend): no endpoint exists yet, so today the email stays in this browser.
+ */
+async function submitLead(payload: Record<string, unknown>): Promise<boolean> {
+  const url = import.meta.env.PUBLIC_LEAD_ENDPOINT as string | undefined;
+  if (!url) return false;
+  try {
+    const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+    return r.ok;
+  } catch {
+    return false;
+  }
+}
+
 export function initConfigurator(): void {
   const state: ConfigState = { ...DEFAULT_STATE };
+  let unlocked = false;
 
   const requester = (): Requester => ({
     name: $<HTMLInputElement>("qName")?.value,
@@ -46,6 +66,7 @@ export function initConfigurator(): void {
     setText("partCode", code);
     setText("drawingTitle", `${code} · Supply / Return`);
     setText("portsOut", `${state.ports} ports`);
+    setText("portsTotal", String(state.ports * 2));
     setText("qtyOut", String(state.qty));
     setText("leadOut", lead.text);
 
@@ -56,7 +77,7 @@ export function initConfigurator(): void {
     }
 
     const svg = $("configSvg");
-    if (svg) svg.innerHTML = drawingSvg(state);
+    if (svg && unlocked) svg.innerHTML = drawingSvg(state);
 
     const lines = $("specLines");
     if (lines) {
@@ -88,6 +109,34 @@ export function initConfigurator(): void {
     }
 
     setText("packetPreview", packetText(state, requester()));
+
+    const sheet = $("specSheet");
+    if (sheet && unlocked) {
+      const sp = specSheet(state);
+      const star = (t?: boolean) => (t ? '<sup title="To be confirmed">*</sup>' : "");
+      sheet.innerHTML = `
+        <div class="ss-head"><span class="eyebrow">Spec sheet · ${escHtml(code)}</span></div>
+        <div class="ss-figs">
+          <div><b>${sp.setDryKg}</b><span>kg dry, set of 2<br/>weldments only</span></div>
+          <div><b>${sp.setFilledKg}</b><span>kg filled</span></div>
+          <div><b>${sp.setVolumeL}</b><span>L internal volume</span></div>
+          <div><b>${state.ports * 2}</b><span>ports total</span></div>
+        </div>
+        <div class="ss-grid">
+          <table class="ss-table"><thead><tr><th>Component</th><th>Detail</th><th>Material</th></tr></thead><tbody>
+          ${sp.materials
+            .map((r) => `<tr><td data-k="Component">${escHtml(r.component)}${star(r.tbc)}</td><td data-k="Detail">${escHtml(r.detail)}</td><td data-k="Material">${escHtml(r.material)}</td></tr>`)
+            .join("")}
+          </tbody></table>
+          <div>
+            <table class="ss-table"><thead><tr><th>Rating</th><th>Value</th></tr></thead><tbody>
+            ${sp.ratings.map(([k, v, t]) => `<tr><td data-k="Rating">${escHtml(k)}${star(t)}</td><td data-k="Value">${escHtml(v)}</td></tr>`).join("")}
+            </tbody></table>
+            <p class="ss-wet"><span class="eyebrow">Wetted materials</span>${sp.wetted.map(escHtml).join(" · ")}</p>
+            <p class="fineprint">* To be confirmed on your quote. Weights are calculated for the header weldments (tube and end caps) and exclude fittings, disconnects and hoses.</p>
+          </div>
+        </div>`;
+    }
   }
 
   // Segmented buttons: data-group on the container names the state key.
@@ -158,6 +207,69 @@ export function initConfigurator(): void {
     copyText(packetText(state, requester()), "quoteStatus", "Packet copied — paste it into an email to the quote desk."),
   );
   $("copySpec")?.addEventListener("click", () => copyText(copySpecText(state), "configStatus", "Spec copied to clipboard."));
+
+  /* ---------- email step ---------- */
+  const gateOpen = $<HTMLButtonElement>("gateOpen");
+  const gateForm = $<HTMLFormElement>("gateForm");
+  const results = $("results");
+
+  function unlock(scroll: boolean) {
+    unlocked = true;
+    if (gateOpen) gateOpen.hidden = true;
+    if (gateForm) gateForm.hidden = true;
+    const gate = $("gate");
+    if (gate) {
+      const email = $<HTMLInputElement>("qEmail")?.value ?? "";
+      gate.insertAdjacentHTML(
+        "beforeend",
+        `<p class="gate-done">Drawing + quote open below<span>${escHtml(email)}</span></p>`,
+      );
+    }
+    if (results) results.hidden = false;
+    render();
+    if (scroll) results?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  gateOpen?.addEventListener("click", () => {
+    gateOpen.hidden = true;
+    if (gateForm) gateForm.hidden = false;
+    $<HTMLInputElement>("qEmail")?.focus();
+  });
+
+  gateForm?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const email = ($<HTMLInputElement>("qEmail")?.value ?? "").trim();
+    if (!EMAIL_RE.test(email)) {
+      setText("gateStatus", "Enter a valid email address.");
+      $<HTMLInputElement>("qEmail")?.focus();
+      return;
+    }
+    const r = requester();
+    try {
+      localStorage.setItem(LEAD_KEY, JSON.stringify({ email, name: r.name ?? "", company: r.company ?? "" }));
+    } catch {
+      /* private mode: fine, just no memory */
+    }
+    void submitLead({ email, name: r.name, company: r.company, partNo: partCode(state), config: state, source: "configurator" });
+    unlock(true);
+  });
+
+  // Returning visitor: skip the email step.
+  try {
+    const saved = JSON.parse(localStorage.getItem(LEAD_KEY) ?? "null") as { email?: string; name?: string; company?: string } | null;
+    if (saved?.email) {
+      const set = (id: string, v?: string) => {
+        const el = $<HTMLInputElement>(id);
+        if (el && v) el.value = v;
+      };
+      set("qEmail", saved.email);
+      set("qName", saved.name);
+      set("qCompany", saved.company);
+      unlock(false);
+    }
+  } catch {
+    /* ignore */
+  }
 
   render();
 }

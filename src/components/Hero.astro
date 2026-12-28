@@ -1,15 +1,37 @@
-<section class="hero">
-  <div class="wrap hero-in">
-    <p class="kicker">Stainless &amp; powder-metal hardware · New Braunfels, Texas</p>
-    <h1>Built, tested, <span class="out">proven.</span></h1>
-    <div class="hero-foot">
-      <p class="sub">Custom stainless coolant manifolds, assembled and pressure-tested to your spec. Drawing and quote, fast.</p>
+---
+// Home hero: interactive 3D manifold set with callout labels and leader lines
+// (Dec 16, 2026, Travis: hyper-realistic 3D model first on the home page; hover a part for a
+// feature/benefit popup; references = upright supply/return pair, exploded-rack callout graphic).
+// Hotspot copy lives in src/scripts/hotspots.ts.
+import { HOTSPOTS } from "../scripts/hotspots";
+---
+<section class="hero3d" id="hero3d" aria-label="RIVIT rack manifold">
+  <div class="h3-stage" id="h3Stage">
+    <div class="h3-dots" id="h3Dots"></div>
+    <div class="h3-pop" id="h3Pop" role="status" hidden></div>
+  </div>
+  <svg class="h3-leaders" id="h3Leaders" aria-hidden="true"></svg>
+  <div class="wrap h3-left">
+    <div class="h3-copy">
+      <p class="kicker">Rack manifolds · Liquid cooling · Texas</p>
+      <h1>Manifolds, <span class="out">built fast.</span></h1>
+      <p class="sub">Configure a stainless supply/return set online. Drawing and quote on screen. Built and tested in Texas.</p>
       <div class="hero-ctas">
         <a class="btn btn-solid" href="/manifolds#configure">Configure a manifold</a>
-        <a class="btn btn-line" href="/testing">Test protocol</a>
+        <a class="btn btn-line" href="/manifolds#process">How it works</a>
       </div>
     </div>
+    <div class="h3-railwrap">
+      <p class="h3-hint" id="h3Hint">Hover a part</p>
+      <ol class="h3-rail" id="h3Rail">
+        {HOTSPOTS.map((h, i) => (
+          <li><button type="button" data-i={i}><span class="no">{String(i + 1).padStart(2, "0")}</span><span class="nm">{h.name}</span></button></li>
+        ))}
+      </ol>
+    </div>
   </div>
+</section>
+<section class="hero-stats-band">
   <div class="wrap">
     <div class="hero-stats">
       <div><b>18–24 <span class="unit">wks</span></b><span>Typical lead for qualified manifolds and QDCs today.</span></div>
@@ -19,3 +41,8 @@
     </div>
   </div>
 </section>
+
+<script>
+  import { initHero3d } from "../scripts/hero3d";
+  initHero3d();
+</script>

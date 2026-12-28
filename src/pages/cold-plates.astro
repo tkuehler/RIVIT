@@ -1,19 +1,68 @@
 ---
-// Lean placeholder. Sourced from research/powder-metal-cold-plates.md (Dec 2026).
-// No specs, prices, lead times or performance claims until Travis's design guide lands.
+// Cold plates (Dec 28, 2026, Travis): powder-metal production capacity with in-house secondary machining.
+// No leak testing on cold plates (Travis, Dec 28). Claims on this page are Travis's own (capacity, in-house machining, waste/machining-time and alloy-blend benefits)
+// or carried over from the sourced Dec 2026 approach notes. No specs, prices, lead times or performance numbers
+// until the design guide lands. Photos are from RIVIT's own shop (Travis, Dec 28), OK to publish; graded mono to match the site.
 import Base from "../layouts/Base.astro";
 import PageHead from "../components/PageHead.astro";
 import FactRows from "../components/FactRows.astro";
 import CtaBand from "../components/CtaBand.astro";
-const rows: Array<[string, string]> = [
-  ["Copper where heat moves", "Stainless runs ~15–16 W/m·K, copper ~390. The base touching the chip stays copper."],
+const why: Array<[string, string]> = [
+  ["Less waste", "Powder is pressed close to final shape. Material goes into the part, not the chip bin."],
+  ["Less machining", "Flow paths and features are formed in the press. Machining is saved for the surfaces that need it."],
+  ["Tuned for heat", "Alloys and blended powders let us match the material to your heat load, for the best possible thermal transfer in your application."],
+  ["Repeatable at volume", "The same tooling makes every part. Built for high-run production."],
+];
+const approach: Array<[string, string]> = [
+  ["Copper where heat moves", "Stainless runs ~15–16 W/m·K, copper ~390. The base touching the chip stays copper or a copper blend."],
   ["Powder where shape matters", "Powder-metal housing and flow paths. Hybrid PM body + copper base, or copper MIM."],
   ["Sealed porosity", "Sintered parts keep connected pores. Vacuum impregnation closes the leak path."],
-  ["Tested like our manifolds", "Helium leak tested. OCP cold-plate bar: <0.6 SCCM."],
 ];
 ---
-<Base title="Powder-metal cold plates — RIVIT" description="Powder-metal direct-to-chip cold plates in development at RIVIT.">
-  <PageHead kicker="Product line 02 · Direct-to-chip" title="Powder-metal <span class='out'>cold plates.</span>" sub="Net-shape flow paths without machining every channel." status="In development · specs with the design guide" image="/images/testing.jpg" />
-  <section><div class="wrap"><div class="sec-head"><span class="eyebrow">Approach</span><h2>The thesis.</h2></div><FactRows rows={rows} /></div></section>
+<Base title="Powder-metal cold plates — RIVIT" description="Powder-metal cold plates from high-run production with in-house secondary machining. Less waste, less machining, materials blended for thermal transfer.">
+  <PageHead kicker="Cold plates · Direct-to-chip" title="Powder-metal <span class='out'>cold plates.</span>" sub="High-run powder-metal production with in-house secondary machining." status="Cold plate specs on request" image="/images/pm-machining.jpg" />
+
+  <section>
+    <div class="wrap">
+      <div class="sec-head"><span class="eyebrow">Why powder metal</span><h2>Formed, not carved.</h2></div>
+      <FactRows rows={why} />
+    </div>
+  </section>
+
+  <section id="capacity">
+    <div class="wrap">
+      <div class="pm-split">
+        <div>
+          <div class="sec-head"><span class="eyebrow">Capacity</span><h2>Press. Sinter. Finish. One shop.</h2></div>
+          <ol class="pm-steps">
+            <li><b>High-run powder metal</b><span>Capacity for production volumes, not just prototypes.</span></li>
+            <li><b>In-house secondary machining</b><span>Sealing faces, ports and threads finished on our own CNC machines, in purpose-built fixtures.</span></li>
+            <li><b>Inspection</b><span>Critical dimensions checked in process, not only at the end.</span></li>
+          </ol>
+        </div>
+        <figure class="pm-fig pm-tall">
+          <img src="/images/pm-fixture.jpg" alt="Round powder-metal parts clamped in two machining fixture plates" loading="lazy" width="1000" height="1103" />
+          <figcaption>Powder-metal parts in machining fixtures</figcaption>
+        </figure>
+      </div>
+      <div class="pm-row">
+        <figure class="pm-fig">
+          <img src="/images/pm-machining.jpg" alt="CNC machining a fixtured part under flood coolant" loading="lazy" width="800" height="640" />
+          <figcaption>Secondary machining under flood coolant</figcaption>
+        </figure>
+        <figure class="pm-fig">
+          <img src="/images/pm-inspection.jpg" alt="Gloved hands measuring a part with a micrometer" loading="lazy" width="632" height="390" />
+          <figcaption>Micrometer inspection</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="sec-head"><span class="eyebrow">Cold plate approach</span><h2>Built for the chip.</h2></div>
+      <FactRows rows={approach} />
+    </div>
+  </section>
   <CtaBand title="Building a cold plate program?" href="/contact?product=cold-plates" label="Talk to us" />
 </Base>
