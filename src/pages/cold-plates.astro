@@ -1,6 +1,6 @@
 ---
 // Cold plates (Dec 28, 2026, Travis): powder-metal production capacity with in-house secondary machining.
-// Claims on this page are Travis's own (capacity, in-house machining, waste/machining-time and alloy-blend benefits)
+// No leak testing on cold plates (Travis, Dec 28). Claims on this page are Travis's own (capacity, in-house machining, waste/machining-time and alloy-blend benefits)
 // or carried over from the sourced Dec 2026 approach notes. No specs, prices, lead times or performance numbers
 // until the design guide lands. Photos are from RIVIT's own shop (Travis, Dec 28), OK to publish; graded mono to match the site.
 import Base from "../layouts/Base.astro";
@@ -17,7 +17,6 @@ const approach: Array<[string, string]> = [
   ["Copper where heat moves", "Stainless runs ~15–16 W/m·K, copper ~390. The base touching the chip stays copper or a copper blend."],
   ["Powder where shape matters", "Powder-metal housing and flow paths. Hybrid PM body + copper base, or copper MIM."],
   ["Sealed porosity", "Sintered parts keep connected pores. Vacuum impregnation closes the leak path."],
-  ["Tested like our manifolds", "Helium leak tested. OCP cold-plate bar: <0.6 SCCM."],
 ];
 ---
 <Base title="Powder-metal cold plates — RIVIT" description="Powder-metal cold plates from high-run production with in-house secondary machining. Less waste, less machining, materials blended for thermal transfer.">
@@ -39,7 +38,6 @@ const approach: Array<[string, string]> = [
             <li><b>High-run powder metal</b><span>Capacity for production volumes, not just prototypes.</span></li>
             <li><b>In-house secondary machining</b><span>Sealing faces, ports and threads finished on our own CNC machines, in purpose-built fixtures.</span></li>
             <li><b>Inspection</b><span>Critical dimensions checked in process, not only at the end.</span></li>
-            <li><b>Leak test</b><span>Helium tested, the same way we test our manifolds.</span></li>
           </ol>
         </div>
         <figure class="pm-fig pm-tall">
