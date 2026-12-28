@@ -1,0 +1,44 @@
+---
+// Markup for a scroll-driven 3D section: a sticky stage with one block of copy per step. Driven by src/scripts/scroll-scene.ts.
+import type { Step } from "../scripts/scroll-scene";
+interface Props {
+  steps: Step[];
+  label: string;
+  /** Still behind the canvas until WebGL is ready. */
+  poster: string;
+  href: string;
+  note: string;
+}
+const { steps, label, poster, href, note } = Astro.props;
+---
+<section class="rx" id="rx" aria-label={label} style={`--rx-poster:url("${poster}")`}>
+  <div class="rx-stage" id="rxStage">
+    <div class="h3-dots" id="rxDots"></div>
+    <svg class="h3-leaders" aria-hidden="true"><line id="rxLeader" /></svg>
+    <div class="h3-pop rx-pop" id="rxPop" hidden></div>
+  </div>
+  <div class="rx-steps">
+    {steps.map((s, n) => (
+      <div class:list={["rx-step", s.walk && "rx-walk"]} id={s.id}>
+        <div class="wrap rx-hold">
+          <div class="rx-copy">
+            <p class="kicker">{s.kicker}</p>
+            {n === 0 ? <h1 set:html={s.title} /> : <h2>{s.title}</h2>}
+            <p class="sub">{s.body}</p>
+            {n === steps.length - 1 && (
+              <div class="hero-ctas"><a class="btn btn-solid" href={href}>Start the conversation</a></div>
+            )}
+            {s.spots.length > 0 && (
+              <ol class="h3-rail">
+                {s.spots.map((p, i) => (
+                  <li><button type="button" data-i={i} aria-pressed="false"><span class="no">{String(i + 1).padStart(2, "0")}</span><span class="nm">{p.name}</span></button><div class="rx-more"><div><b>{p.feature}</b><p>{p.benefit}</p></div></div></li>
+                ))}
+              </ol>
+            )}
+            {n === 0 && <p class="rx-note">{note}</p>}
+          </div>
+        </div>
+      </div>
+    ))}
+  </div>
+</section>

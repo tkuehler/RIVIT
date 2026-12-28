@@ -1,0 +1,75 @@
+---
+// Solenoid and cartridge valve parts (Dec 28, 2026, Travis): scroll through the parts RIVIT can make in powder metal.
+// Travis has not listed the parts. This split (pressed vs. machined) is a general press-and-sinter judgment for him to confirm.
+// Positioning follows /rotors: volume production, custom dies, not prototypes. No specs, pressures, prices or customers.
+import Base from "../layouts/Base.astro";
+import ValveScroll from "../components/ValveScroll.astro";
+import FactRows from "../components/FactRows.astro";
+import CtaBand from "../components/CtaBand.astro";
+const parts = [
+  { img: "armature", name: "Armatures", note: "Soft magnetic iron, oil slots pressed full length.", alt: "Solenoid armature with four pressed oil slots" },
+  { img: "pole", name: "Pole pieces", note: "Dished working face and stepped flange from the tool.", alt: "Stepped pole piece with a dished face" },
+  { img: "washer", name: "Flux washers", note: "Profile, keys and holes in one stroke.", alt: "Flux washer with three key notches" },
+  { img: "seat", name: "Spring seats", note: "Flow windows and spring pilot in one part.", alt: "Spring seat with four flow windows" },
+  { img: "nut", name: "Coil nuts", note: "Grip flutes and drive slots without milling.", alt: "Fluted coil nut with drive slots" },
+];
+const why: Array<[string, string]> = [
+  ["Magnetic by choice", "Iron and iron-phosphorus powders suit DC solenoids. Structural steels suit seats and nuts."],
+  ["Shape from the die", "Slots, windows, notches and flutes along the press direction add no machining step."],
+  ["Same part, every time", "One die makes the whole run, so the magnetic face repeats from valve to valve."],
+  ["Finished in house", "Threads, cross grooves and sliding diameters are cut on our own CNC machines."],
+];
+const split: Array<[string, string, string]> = [
+  ["Armature", "Press", "Straight slots and a simple outside shape. Sliding diameter finished after."],
+  ["Pole piece", "Press", "Face and steps form along the press direction. Weld band cut after."],
+  ["Flux washers", "Press", "Flat, magnetic, two in every coil."],
+  ["Spring seat", "Press", "Many small features in a short part."],
+  ["Coil nut", "Press", "Flutes and slots pressed. Thread cut after."],
+  ["Spool", "Machine", "Long and slender, with grooves across the press direction and a very close fit."],
+  ["Cartridge body", "Machine", "Cross-drilled ports, seal grooves and full system pressure."],
+  ["Coil, springs, seals", "Buy", "Not powder-metal parts."],
+];
+---
+<Base title="Powder-metal parts for solenoid cartridge valves — RIVIT" description="Pressed and sintered armatures, pole pieces, flux washers, spring seats and coil nuts for solenoid-operated hydraulic cartridge valves, with in-house secondary machining.">
+  <ValveScroll />
+
+  <section id="families">
+    <div class="wrap">
+      <div class="sec-head"><span class="eyebrow">What we make</span><h2>Five parts to press.</h2></div>
+      <div class="rx-parts five">
+        {parts.map((p, i) => (
+          <article>
+            <img src={`/images/valves/${p.img}.jpg`} alt={p.alt} loading="lazy" width="1200" height="1200" />
+            <span class="no">{String(i + 1).padStart(2, "0")}</span>
+            <h3>{p.name}</h3>
+            <p>{p.note}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section id="split">
+    <div class="wrap">
+      <div class="sec-head"><span class="eyebrow">Press or machine</span><h2>Not every part belongs in a die.</h2></div>
+      <div class="table-card rx-compare">
+        <table>
+          <thead><tr><th>Part</th><th>Route</th><th>Why</th></tr></thead>
+          <tbody>
+            {split.map(([k, a, b]) => <tr><td data-k="Part">{k}</td><td data-k="Route">{a}</td><td data-k="Why">{b}</td></tr>)}
+          </tbody>
+        </table>
+      </div>
+      <p class="fineprint">Sintered parts have pores. A part that has to hold pressure needs sealing or a different process, and we will say so.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="sec-head"><span class="eyebrow">For valve and coil builders</span><h2>Built for volume.</h2><p class="lede">Every part starts with a custom die, so this is production work, not prototypes. Not sure your volume is there yet? Tell us what you are building and where it is headed.</p></div>
+      <FactRows rows={why} />
+      <p class="fineprint"><a href="/rotors#process">See how powder metal works</a></p>
+    </div>
+  </section>
+  <CtaBand title="Building a valve?" href="/contact?product=valves" label="Start the conversation" />
+</Base>

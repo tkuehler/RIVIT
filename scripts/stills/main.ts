@@ -1,8 +1,10 @@
-/** Renders the still images on /rotors from the same model as the live page. Run with scripts/stills/render.mjs. */
+/** Renders the still images on /rotors and /valves from the same models as the live pages. Run with scripts/stills/render.mjs. */
 import * as THREE from "three";
 import { toCreasedNormals } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { studioScene } from "../../src/lib/three/scene";
 import { buildActuator, gearOutline, PART_KEYS, type PartKey } from "../../src/lib/three/actuator";
+import { buildValve, VALVE_KEYS, VALVE_POWDER, type ValveKey } from "../../src/lib/three/valve";
+import { VALVE_EXPLODED } from "../../src/scripts/valves3d";
 import { processDrawing } from "./process";
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
@@ -92,7 +94,7 @@ function pressTool(): THREE.Group {
   return g;
 }
 
-function stills(): Record<string, string> {
+function rotorStills(): Record<string, string> {
   const unit = buildActuator();
   scene.add(unit.root);
   const only = (keys: PartKey[]) => PART_KEYS.forEach((k) => unit.light(k, keys.includes(k) ? 1 : 0));
@@ -125,5 +127,39 @@ function stills(): Record<string, string> {
   out.press = shoot(1200, 1400, [0.32, 0.42, 0.85], 142, [0, 9, 0]);
   out.process = processDrawing(renderer);
   return out;
+}
+/** One lit part at a time, then the exploded poster. `lean` tips the axis back from the camera. */
+function valveStills(): Record<string, string> {
+  const unit = buildValve();
+  const holder = new THREE.Group();
+  holder.add(unit.root);
+  scene.add(holder);
+  unit.flux(0, 0);
+  const one = (key: ValveKey, dir: number[], view: number, z: number, lean: number) => {
+    for (const k of VALVE_KEYS) unit.light(k, k === key ? 1 : 0, 1);
+    holder.rotation.x = lean;
+    return shoot(1200, 1200, dir, view, new THREE.Vector3(0, 0, z).applyEuler(holder.rotation).toArray());
+  };
+  const out: Record<string, string> = {};
+  scene.background = backdrop();
+  out.armature = one("armature", [-0.7, 0.3, 0.62], 40, 49, -0.7);
+  out.pole = one("pole", [-0.6, 0.35, 0.7], 36, 23, -0.5);
+  out.washer = one("washerB", [-0.5, 0.35, 0.78], 48, 66.5, -0.35);
+  out.seat = one("seat", [-0.5, 0.4, 0.76], 22, -72.5, -0.4);
+  out.nut = one("nut", [-0.5, 0.45, 0.74], 32, 73, -0.4);
+  scene.background = new THREE.Color(0x040507);
+  for (const k of VALVE_KEYS) {
+    unit.parts[k].position.z = VALVE_EXPLODED[k];
+    unit.light(k, VALVE_POWDER.includes(k) ? 1 : 0.66, 1);
+  }
+  holder.rotation.x = -0.84;
+  out.exploded = shoot(1600, 1000, [-0.93, 0.1, 0.36], 326, new THREE.Vector3(0, 0, 54).applyEuler(holder.rotation).toArray(), 0.19);
+  scene.remove(holder);
+  return out;
+}
+
+function stills(set?: string): Record<string, string> {
+  const named = (dir: string, images: Record<string, string>) => Object.fromEntries(Object.entries(images).map(([k, v]) => [`${dir}/${k}`, v]));
+  return { ...(set === "valves" ? {} : named("rotors", rotorStills())), ...(set === "rotors" ? {} : named("valves", valveStills())) };
 }
 (window as unknown as { stills: typeof stills }).stills = stills;
